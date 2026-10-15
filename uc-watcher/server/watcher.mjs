@@ -14,7 +14,7 @@ import { discordAktiv, discordSende, discordStart, discordStop, empfaenger,
 import { merkeZeiten, merkeAusschuettung, merkeAuszahlung, speichereArchiv,
          ladeArchiv, holeTag, holeTage, letzteTage, alleTage, tagMinus,
          summiere, vergleich, anteile, archivDatei, archivAktiv,
-         ausschuettungenIm, ausschuettungSumme, kassenBilanz, grenzeAusText,
+         ausschuettungenIm, ausschuettungSumme, kassenBilanz, grenzeAusText, grenzeVon,
          vorzeichenKorrektur } from './archiv.mjs';
 
 /* ========================= KONFIGURATION ========================= */
@@ -3415,7 +3415,7 @@ if (args.includes('--ausschuettung-liste')) {
     Richtung: a.betrag >= 0 ? 'erhalten' : 'ausgeschüttet',
     Ausgeschuettet: fmt(Math.abs(a.betrag)),
     // Die gewürfelte Grenze dieser Stunde, aus dem Buchungstext gelesen.
-    Grenze: Number.isFinite(a.grenze) ? fmt(a.grenze) : 'nicht im Text',
+    Grenze: grenzeVon(a) !== null ? fmt(grenzeVon(a)) : 'nicht im Text',
     Kasse: Number.isFinite(a.kassenstand) ? fmt(a.kassenstand) : '?',
     // Der rohe Gewinnzähler. Nur zum Ansehen: er läuft über die Abschöpfung
     // hinweg weiter, taugt also für keine Summe. Vielleicht lässt sich an der
@@ -3425,7 +3425,7 @@ if (args.includes('--ausschuettung-liste')) {
   })));
   console.log('');
   console.table(ausschuettungBilanz(liste));
-  if (liste.some(a => a.betrag < 0 && !Number.isFinite(a.grenze))) {
+  if (liste.some(a => a.betrag < 0 && grenzeVon(a) === null)) {
     console.log('\nFür mindestens eine Stunde fehlt die Grenze. ' +
                 '--ausschuettung-texte zeigt, was im Buchungstext steht.');
   }

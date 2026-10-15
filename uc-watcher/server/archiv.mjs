@@ -179,16 +179,33 @@ export function zahlAusText(roh) {
  * „Zähler minus Abschöpfung" ergab deshalb Grenzen von über 250.000$, wo
  * tatsächlich etwa 3.000$ stehen geblieben sind.
  *
+ * Die Schreibweise schwankt: „über 3.005$/Std", „über 2756 $", „über 2.756$
+ * pro Stunde". Verlangt wird nur „über", eine Zahl und dahinter ein Dollar-
+ * zeichen oder eine Stundenangabe – ohne eines davon wäre jede Zahl hinter
+ * „über" eine Grenze.
+ *
  * Findet sich im Text keine Grenze, gibt es für diese Stunde keine – geraten
  * wird nicht.
  */
 export function grenzeAusText(text) {
   if (!text) return null;
   const m = String(text).match(
-    /(?:über|ueber)\s*([\d][\d.,]*)\s*\$?\s*(?:\/|pro\s*)\s*(?:std|stunde|stunden|h)\b\.?/i);
+    /(?:über|ueber)\s*(\d[\d.,]*)\s*(?:\$|(?:\/|pro\s)\s*(?:std|stunde|stunden|h)\b)/i);
   if (!m) return null;
-  const zahl = zahlAusText(m[1]);
+  // Ein Satzzeichen direkt hinter der Zahl gehört nicht dazu („über 2.756.$").
+  const zahl = zahlAusText(m[1].replace(/[.,]+$/, ''));
   return Number.isFinite(zahl) && zahl >= 0 ? zahl : null;
+}
+
+/**
+ * Die Grenze eines Archiveintrags: beim Erfassen gelesen, sonst aus dem
+ * gespeicherten Buchungstext nachgelesen. So greift ein verbesserter Leser
+ * auch für Stunden, die vor ihm erfasst wurden – der Text liegt ja vor.
+ */
+export function grenzeVon(a) {
+  if (Number.isFinite(a?.grenze)) return a.grenze;
+  const g = grenzeAusText(a?.detail);
+  return Number.isFinite(g) ? g : null;
 }
 
 /** Der rohe Gewinnzähler eines Eintrags, unter altem und neuem Namen. */
@@ -312,7 +329,8 @@ export function summiere(tage) {
       if (b < 0) {
         summe.ausschuettungen++;
         summe.betrag -= b;
-        if (Number.isFinite(x.grenze)) summe.behalten += x.grenze;
+        const g = grenzeVon(x);
+        if (g !== null) summe.behalten += g;
         else summe.ohneGrenze++;
       } else {
         summe.zugeflossen += b;
@@ -425,7 +443,7 @@ export function kassenBilanz(eintraege) {
   // Die Grenze dieser Stunde steht im Buchungstext und wurde beim Erfassen
   // gelesen. Nur diese Werte zählen – es gibt keinen Ersatz für eine Stunde
   // ohne Messung, und ein angenommener wäre schlimmer als eine Lücke.
-  const grenzen = ab.map(a => a.grenze).filter(Number.isFinite);
+  const grenzen = ab.map(grenzeVon).filter(x => x !== null);
   const behalten = grenzen.reduce((n, x) => n + x, 0);
 
   const mitStand = ab.filter(a => Number.isFinite(a.kassenstand));
@@ -436,7 +454,7 @@ export function kassenBilanz(eintraege) {
   const dazwischen = erster && letzter
     ? ab.filter(a => a.stamp > erster.stamp && a.stamp <= letzter.stamp)
     : [];
-  const sollGrenzen = dazwischen.map(a => a.grenze).filter(Number.isFinite);
+  const sollGrenzen = dazwischen.map(grenzeVon).filter(x => x !== null);
   const soll = sollGrenzen.reduce((n, x) => n + x, 0);
   const ohneGrenze = dazwischen.length - sollGrenzen.length;
 
@@ -556,7 +574,7 @@ export function ausschuettungSumme(eintraege) {
   const betraege = ab.map(a => -a.betrag);
 
   // Nur die Stunden, für die die Grenze im Buchungstext stand.
-  const grenzen = ab.map(a => a.grenze).filter(Number.isFinite);
+  const grenzen = ab.map(grenzeVon).filter(x => x !== null);
   const behalten = grenzen.reduce((n, x) => n + x, 0);
   const zaehler = ab.map(zaehlerVon).filter(x => x !== null);
 
