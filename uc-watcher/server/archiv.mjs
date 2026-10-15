@@ -237,6 +237,60 @@ export function merkeAusschuettung(tag, stamp, betrag, kassenstand = null,
 }
 
 /**
+ * Den Buchungstext für bereits erfasste Ausschüttungen nachtragen.
+ *
+ * Die Fassung vor dem Textleser hat nur Betrag, Kassenstand und Gewinnzähler
+ * gespeichert – die Grenze wurde aus dem Zähler gerechnet und war falsch. Das
+ * Kassenbuch des Spiels hat die Texte noch, soweit es zurückreicht. Diese
+ * Funktion ordnet sie über den Zeitstempel zu.
+ *
+ * Nur ergänzt, nie überschrieben: ein vorhandener Text bleibt, wie er ist.
+ * Ausschüttungen, die gar nicht im Archiv stehen, werden ebenfalls angelegt –
+ * dann fehlt ihnen der Gewinnzähler, für die Bilanz wird er nicht gebraucht.
+ *
+ * @param {Array<{tag, stamp, betrag, kassenstand, detail}>} buchungen
+ * @param {{schreiben?: boolean}} opt  ohne `schreiben` nur durchrechnen
+ */
+export function ergaenzeAusschuettungen(buchungen, { schreiben = false } = {}) {
+  const archiv = ladeArchiv();
+  const ergebnis = { ergaenzt: [], neu: [], vorhanden: 0, ohneGrenze: 0 };
+
+  for (const b of buchungen) {
+    const text = String(b.detail || '').trim().slice(0, 200);
+    const grenze = grenzeAusText(text);
+    if (grenze === null) ergebnis.ohneGrenze++;
+    const tagEintragRoh = archiv.tage[b.tag];
+    const a = tagEintragRoh?.ausschuettungen?.find(x => x.stamp === b.stamp);
+
+    if (a) {
+      if (a.detail) { ergebnis.vorhanden++; continue; }
+      ergebnis.ergaenzt.push({ tag: b.tag, stamp: b.stamp, grenze });
+      if (!schreiben) continue;
+      if (text) a.detail = text;
+      if (grenze !== null) a.grenze = grenze;
+      continue;
+    }
+
+    ergebnis.neu.push({ tag: b.tag, stamp: b.stamp, grenze });
+    if (!schreiben) continue;
+    const eintrag = Object.assign(leererTag(), tagEintragRoh || {});
+    const n = { stamp: b.stamp, betrag: b.betrag || 0 };
+    if (Number.isFinite(b.kassenstand)) n.kassenstand = b.kassenstand;
+    if (text) n.detail = text;
+    if (grenze !== null) n.grenze = grenze;
+    eintrag.ausschuettungen = [...(eintrag.ausschuettungen || []), n]
+      .sort((x, y) => x.stamp - y.stamp);
+    archiv.tage[b.tag] = eintrag;
+  }
+
+  const geaendert = ergebnis.ergaenzt.length + ergebnis.neu.length;
+  // ladeArchiv() liefert den gehaltenen Stand – oben wurde darin geändert.
+  if (schreiben && geaendert && !CFG.AUS) speichereArchiv();
+  ergebnis.geschrieben = schreiben && geaendert > 0;
+  return ergebnis;
+}
+
+/**
  * Den Stand des Auszahlungstopfs festhalten.
  *
  * Der Topf hängt am Kalendertag (0 Uhr), der Spieltag an 04:00 – die beiden

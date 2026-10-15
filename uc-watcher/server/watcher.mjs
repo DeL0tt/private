@@ -15,7 +15,7 @@ import { merkeZeiten, merkeAusschuettung, merkeAuszahlung, speichereArchiv,
          ladeArchiv, holeTag, holeTage, letzteTage, alleTage, tagMinus,
          summiere, vergleich, anteile, archivDatei, archivAktiv,
          ausschuettungenIm, ausschuettungSumme, kassenBilanz, grenzeAusText, grenzeVon,
-         vorzeichenKorrektur } from './archiv.mjs';
+         vorzeichenKorrektur, ergaenzeAusschuettungen } from './archiv.mjs';
 
 /* ========================= KONFIGURATION ========================= */
 
@@ -3469,6 +3469,80 @@ if (args.includes('--ausschuettung-texte')) {
 // Das rohe Kassenbuch, nach Kategorie gruppiert. Zeigt, unter welchem Namen
 // das Spiel die stündliche Abschöpfung wirklich verbucht – und was der
 // Watcher daraus macht.
+// Die Buchungstexte vergangener Ausschüttungen aus dem Kassenbuch nachtragen.
+//
+// Die Fassung vor dem Textleser hat die Stundengrenze aus dem Gewinnzähler
+// gerechnet – daher Berichte mit „2 Millionen behalten". Den Text hat sie nicht
+// gespeichert. Das Kassenbuch des Spiels hat ihn noch, soweit es zurückreicht;
+// danach rechnen /ausschuettung tag:… und --ausschuettung-liste den Tag neu.
+//
+// Ohne --ja wird nur angezeigt, was sich ändern würde.
+if (args.includes('--ausschuettung-nachtragen')) {
+  const i = args.indexOf('--ausschuettung-nachtragen');
+  const tage = Math.max(1, Math.min(60, +args[i + 1] || 14));
+  const schreiben = args.includes('--ja');
+  try {
+    // Zugang aus der Zustandsdatei – das Cookie steht in der Unit, nicht in .env.
+    const s0 = load(); ladeZugang(s0);
+    const f = (await holeFirma()).company;
+    sichereZugang(s0); save(s0);
+    const l = await api(`/api/panel/company/ledger?companyId=${f.id}` +
+                        `&days=${tage}&limit=5000`);
+    const alle = (l.entries || []).slice().sort((a, b) => a.stamp - b.stamp);
+    const aus = alle.filter(b => {
+      const kat = sauber(b.category).toLowerCase();
+      return kat.includes('ausschütt') || kat.includes('ausschuett');
+    });
+    console.log(`Kassenbuch: ${alle.length} Buchungen, davon ${aus.length} Ausschüttungen`);
+    if (alle.length) {
+      // Wie weit das Kassenbuch wirklich zurückreicht – das Spiel kann
+      // days oder limit kappen, ohne es zu sagen.
+      console.log(`Zeitraum: ${new Date(alle[0].stamp).toLocaleString('de-DE')} bis ` +
+                  `${new Date(alle[alle.length - 1].stamp).toLocaleString('de-DE')}` +
+                  ` (angefragt: ${tage} Tage)\n`);
+    }
+    const buchungen = aus.map(b => ({
+      tag: spieltag(b.stamp), stamp: b.stamp, betrag: b.amount,
+      kassenstand: b.balance, detail: sauber(b.detail),
+    }));
+    const r = ergaenzeAusschuettungen(buchungen, { schreiben });
+    const zeilen = [...r.ergaenzt.map(x => ({ ...x, Art: 'Text ergänzt' })),
+                    ...r.neu.map(x => ({ ...x, Art: 'neu angelegt' }))]
+      .sort((a, b) => a.stamp - b.stamp);
+    if (zeilen.length) {
+      console.table(zeilen.map(x => ({
+        Spieltag: x.tag,
+        Uhrzeit: new Date(x.stamp).toLocaleTimeString('de-DE'),
+        Art: x.Art,
+        Grenze: x.grenze === null ? 'nicht im Text' : fmt(x.grenze),
+      })));
+    }
+    console.log(`\n${r.ergaenzt.length} ergänzt, ${r.neu.length} neu, ` +
+                `${r.vorhanden} hatten den Text schon.`);
+    if (r.ohneGrenze) {
+      console.log(`${r.ohneGrenze} Texte ohne lesbare Grenze – ` +
+                  '--ausschuettung-texte zeigt sie.');
+    }
+    const betroffen = [...new Set(zeilen.map(x => x.tag))];
+    if (!schreiben && zeilen.length) {
+      // Der Dienst hält das Archiv im Speicher und schreibt es regelmäßig
+      // zurück – läuft er währenddessen, überschreibt er den Nachtrag.
+      console.log('\nNichts geschrieben. Zum Übernehmen den Dienst anhalten:\n' +
+                  '  sudo systemctl stop uc-watcher\n' +
+                  `  node watcher.mjs --ausschuettung-nachtragen ${tage} --ja\n` +
+                  '  sudo systemctl start uc-watcher');
+    } else if (r.geschrieben) {
+      console.log('\nGeschrieben. Jetzt den Dienst starten, dann zeigt ' +
+                  '/ausschuettung tag:JJJJ-MM-TT die korrigierten Zahlen für: ' +
+                  betroffen.join(', '));
+    }
+  } catch (e) {
+    console.error('❌ Kassenbuch nicht abrufbar:', e.message);
+    process.exit(1);
+  }
+  process.exit(0);
+}
+
 // Einmalige Korrektur der Alt-Einträge: bis zur Vorzeichen-Korrektur wurde
 // jeder Betrag positiv gespeichert. Ohne --ja wird nur gerechnet – und das
 // sollte man auch erst tun: Zuflüsse unter derselben Kategorie gibt es

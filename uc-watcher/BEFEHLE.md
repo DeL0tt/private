@@ -115,6 +115,7 @@ cd ~/private/uc-watcher/server
 | `node --env-file=.env watcher.mjs --ausschuettung` | Was heute und seit dem Neustart abgeschöpft wurde |
 | `node --env-file=.env watcher.mjs --ausschuettung-liste [JJJJ-MM-TT]` | Jede einzelne Abschöpfung des Tages mit Uhrzeit, Betrag und gelesener Stundengrenze |
 | `node --env-file=.env watcher.mjs --ausschuettung-texte [JJJJ-MM-TT]` | Die rohen Buchungstexte – dort steht die gewürfelte Stundengrenze |
+| `node --env-file=.env watcher.mjs --ausschuettung-nachtragen [Tage]` | Buchungstexte vergangener Ausschüttungen aus dem Kassenbuch nachtragen, damit alte Tage richtig gerechnet werden (Standard 14 Tage; erst ansehen, dann bei angehaltenem Dienst mit `--ja` schreiben) |
 | `node --env-file=.env watcher.mjs --buchungen` | Das rohe Kassenbuch nach Kategorie – zeigt, was das Spiel wie verbucht |
 | `node --env-file=.env watcher.mjs --archiv-vorzeichen` | Alt-Einträge ohne Vorzeichen anzeigen (einmalige Korrektur, `--ja` schreibt) |
 | `node --env-file=.env watcher.mjs --notion` | Wiki-/Notion-Abgleich sofort, mit Titelliste |
