@@ -236,6 +236,7 @@ const leer = () => ({
   auszahlungSumme: 0, auszahlungTag: null, auszahlungen: [],  // Freibetrag je Tag
   auszahlungGestern: null,  // Schlussstand des Vortags für den Tagesbericht
   betriebBestand: null,   // zuletzt gesehener Bestand der Zoohandlung
+  betriebKnappGemeldet: null, // Bestand, für den zuletzt „wird knapp" ging
   letzterEinkauf: 0,      // belegt, dass der Nachkauf läuft
   offenerVorfall: null,   // { schluessel, art, frist, seit, zuletzt, runde }
   vorfallLauf: 0,         // zählt hoch, wenn ein neuer Vorfall beginnt
@@ -1236,6 +1237,9 @@ async function pruefeBetrieb(state) {
   state.betriebBestand = stand.bestand;
 
   if (stand.bestand <= 0) {
+    // Leer ist ein neuer Zustand: kommt später wieder etwas rein und sinkt
+    // auf denselben Wert wie vorher, soll das erneut gemeldet werden.
+    state.betriebKnappGemeldet = null;
     await push('betrieb_leer', `🔴 ${stand.name} ist leer`,
       `Im ${stand.name} ist nichts mehr zu holen.\n` +
       'Wer gerade spielt, kann nachfüllen.', state, 'high');
@@ -1248,11 +1252,24 @@ async function pruefeBetrieb(state) {
   state.lastPush.betrieb_leer = 0;
 
   if (stand.bestand <= CFG.BETRIEB_SCHWELLE) {
+    // Bleibt der Bestand, wie er gemeldet wurde, wird nichts verkauft und es
+    // gibt nichts Neues – dann schweigen, statt jede Stunde dasselbe zu
+    // melden. Gemeldet wird, wenn er sich ändert oder leer ist.
+    if (stand.bestand === state.betriebKnappGemeldet) return;
+
+    // Als gemeldet gilt der Stand erst, wenn die Meldung wirklich rausging.
+    // Hält die Ruhezeit sie zurück, bleibt die Änderung offen und kommt
+    // danach – sie geht nicht verloren.
+    const vorher = state.lastPush.betrieb_knapp;
     await push('betrieb_knapp', `⚠️ ${stand.name} wird knapp`,
       `Noch ${stand.bestand} von ${stand.max}.\nNachfüllen, bevor nichts mehr da ist.`,
       state, 'default');
+    if (state.lastPush.betrieb_knapp !== vorher) {
+      state.betriebKnappGemeldet = stand.bestand;
+    }
   } else {
     state.lastPush.betrieb_knapp = 0;
+    state.betriebKnappGemeldet = null;
   }
 }
 
