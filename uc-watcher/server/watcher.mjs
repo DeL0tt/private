@@ -1252,10 +1252,15 @@ async function pruefeBetrieb(state) {
   state.lastPush.betrieb_leer = 0;
 
   if (stand.bestand <= CFG.BETRIEB_SCHWELLE) {
-    // Bleibt der Bestand, wie er gemeldet wurde, wird nichts verkauft und es
-    // gibt nichts Neues – dann schweigen, statt jede Stunde dasselbe zu
-    // melden. Gemeldet wird, wenn er sich ändert oder leer ist.
-    if (stand.bestand === state.betriebKnappGemeldet) return;
+    // Gemeldet wird nur, wenn der Bestand unter der Schwelle **sinkt**.
+    // Bleibt er gleich, wird nichts verkauft; steigt er, wurde aufgefüllt –
+    // beides ist keine Nachricht wert. Bei einem Anstieg wird der Vergleichs-
+    // wert nachgezogen, damit ein späteres Sinken von dort aus wieder zählt.
+    const bisher = state.betriebKnappGemeldet;
+    if (Number.isFinite(bisher)) {
+      if (stand.bestand > bisher) { state.betriebKnappGemeldet = stand.bestand; return; }
+      if (stand.bestand === bisher) return;
+    }
 
     // Als gemeldet gilt der Stand erst, wenn die Meldung wirklich rausging.
     // Hält die Ruhezeit sie zurück, bleibt die Änderung offen und kommt

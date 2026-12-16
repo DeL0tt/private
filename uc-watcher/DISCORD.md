@@ -266,10 +266,10 @@ Der Watcher meldet von sich aus, wenn es knapp wird (unter 40) oder nichts
 mehr da ist. Beides geht ins Team, und bei „leer" werden die angepingt, die
 gerade spielen – die können nachfüllen.
 
-„Wird knapp" kommt nur, wenn sich der Bestand **ändert**. Wird nichts verkauft
-und die Zahl bleibt gleich, schweigt der Watcher, statt jede Stunde dasselbe zu
-melden. Wieder gemeldet wird, sobald sich die Zahl bewegt, der Betrieb leer
-läuft oder nach dem Auffüllen erneut unter die Schwelle fällt.
+„Wird knapp" kommt nur, wenn der Bestand **unter der Schwelle sinkt**. Bleibt
+die Zahl gleich (es wird nichts verkauft) oder steigt sie (es wurde aufgefüllt),
+schweigt der Watcher. Wieder gemeldet wird, sobald er weiter sinkt, der Betrieb
+leer läuft oder er nach dem Auffüllen erneut unter die Schwelle fällt.
 
 Beim ersten Mal muss die Adresse der Betriebsübersicht gefunden werden:
 
