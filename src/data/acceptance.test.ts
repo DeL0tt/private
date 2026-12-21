@@ -65,6 +65,16 @@ describe('Beispielwoche', () => {
     expect(Object.keys(demo.plan.slots).sort()).toEqual(slots.sort())
     expect(builtInChains).toHaveLength(9)
   })
+
+  it('liefert zu jeder zu kaufenden Zutat genau einen Schätzpreis in ganzen Cent', () => {
+    expect(new Set(demo.ingredients.map((i) => i.id)).size).toBe(demo.ingredients.length)
+    expect(new Set(demo.ingredients.map((i) => i.name)).size).toBe(demo.ingredients.length)
+    for (const { name, alwaysAvailable, estimatedPrice, packSize } of demo.ingredients) {
+      expect(packSize, name).toBeGreaterThan(0)
+      if (alwaysAvailable) expect(estimatedPrice, name).toBeNull()
+      else expect(Number.isInteger(estimatedPrice) && Number(estimatedPrice) > 0, name).toBe(true)
+    }
+  })
 })
 
 describe('Zweites Profil: 2 Personen, 60 €, Montag bis Sonntag, vegetarisch', () => {

@@ -4,26 +4,6 @@
     "id": "demo-profile", "name": "Beispielwoche", "persons": 1, "budget": 3500, "diet": "all",
     "allergies": [], "dislikes": ["Tomaten", "Magerquark"], "equipment": [], "homeStoreId": "demo-store"
   },
-  "ingredients": [
-    { "id": "skyr", "name": "Skyr", "unit": "g", "packSize": 500, "department": "dairy", "storable": false, "alwaysAvailable": false, "estimatedPrice": 149, "origin": "animalProduct", "allergens": ["milk"] },
-    { "id": "haferflocken", "name": "Haferflocken", "unit": "g", "packSize": 500, "department": "dry", "storable": true, "alwaysAvailable": false, "estimatedPrice": 89, "origin": "plant", "allergens": ["gluten"] },
-    { "id": "eier", "name": "Eier", "unit": "piece", "packSize": 10, "department": "dairy", "storable": false, "alwaysAvailable": false, "estimatedPrice": 219, "origin": "animalProduct", "allergens": ["eggs"] },
-    { "id": "haehnchenbrust", "name": "Hähnchenbrust", "unit": "g", "packSize": 600, "department": "meat", "storable": false, "alwaysAvailable": false, "estimatedPrice": 599, "origin": "meat", "allergens": [] },
-    { "id": "tk-gemuese", "name": "TK-Gemüse", "unit": "g", "packSize": 750, "department": "frozen", "storable": true, "alwaysAvailable": false, "estimatedPrice": 199, "origin": "plant", "allergens": null },
-    { "id": "kidneybohnen", "name": "Kidneybohnen", "unit": "piece", "packSize": 1, "packLabel": "Dose", "department": "canned", "storable": true, "alwaysAvailable": false, "estimatedPrice": 79, "origin": "plant", "allergens": null },
-    { "id": "reis", "name": "Reis", "unit": "g", "packSize": 1000, "department": "dry", "storable": true, "alwaysAvailable": false, "estimatedPrice": 149, "origin": "plant", "allergens": [] },
-    { "id": "vollkornbrot", "name": "Vollkornbrot", "unit": "g", "packSize": 500, "department": "bakery", "storable": false, "alwaysAvailable": false, "estimatedPrice": 129, "origin": "plant", "allergens": ["gluten"] },
-    { "id": "aufschnitt", "name": "Magerer Aufschnitt", "unit": "g", "packSize": 150, "department": "meat", "storable": false, "alwaysAvailable": false, "estimatedPrice": 159, "origin": "meat", "allergens": null },
-    { "id": "kraeuterfrischkaese", "name": "Kräuterfrischkäse", "unit": "g", "packSize": 200, "department": "dairy", "storable": false, "alwaysAvailable": false, "estimatedPrice": 99, "origin": "animalProduct", "allergens": ["milk"] },
-    { "id": "aepfel", "name": "Äpfel", "unit": "g", "packSize": 1000, "department": "produce", "storable": false, "alwaysAvailable": false, "estimatedPrice": 199, "origin": "plant", "allergens": [] },
-    { "id": "bananen", "name": "Bananen", "unit": "g", "packSize": 1000, "department": "produce", "storable": false, "alwaysAvailable": false, "estimatedPrice": 129, "origin": "plant", "allergens": [] },
-    { "id": "moehren", "name": "Möhren", "unit": "g", "packSize": 1000, "department": "produce", "storable": false, "alwaysAvailable": false, "estimatedPrice": 99, "origin": "plant", "allergens": [] },
-    { "id": "gurke", "name": "Gurke", "unit": "g", "packSize": 400, "packLabel": "Stück", "department": "produce", "storable": false, "alwaysAvailable": false, "estimatedPrice": 79, "origin": "plant", "allergens": [] },
-    { "id": "paprika", "name": "Paprika", "unit": "g", "packSize": 500, "department": "produce", "storable": false, "alwaysAvailable": false, "estimatedPrice": 229, "origin": "plant", "allergens": [] },
-    { "id": "oel", "name": "Öl", "unit": "ml", "packSize": 1000, "department": "dry", "storable": true, "alwaysAvailable": true, "estimatedPrice": null, "origin": "plant", "allergens": null },
-    { "id": "currypulver", "name": "Currypulver", "unit": "g", "packSize": 50, "department": "dry", "storable": true, "alwaysAvailable": true, "estimatedPrice": null, "origin": "plant", "allergens": null },
-    { "id": "gewuerze", "name": "Gewürze", "unit": "g", "packSize": 50, "department": "dry", "storable": true, "alwaysAvailable": true, "estimatedPrice": null, "origin": "plant", "allergens": null }
-  ],
   "recipes": [
     { "id": "skyr-haferflocken", "name": "Skyr mit Haferflocken und Banane", "portions": 1, "steps": [], "items": [
       { "ingredientId": "skyr", "amount": 250 }, { "ingredientId": "haferflocken", "amount": 50 }, { "ingredientId": "bananen", "amount": 150 } ] },

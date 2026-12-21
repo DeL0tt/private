@@ -2,6 +2,8 @@
 
 Web-App: Mahlzeiten planen, Einkaufsliste mit Budget daraus ableiten. Daten liegen nur im Browser, es gibt keinen Server.
 
+`AUFTRAG.md` ist der gültige Auftrag. Bei Widersprüchen geht er dieser Datei vor.
+
 ## Befehle
 
 - `npm run dev`: Entwicklungsserver
@@ -14,7 +16,7 @@ Nach jeder Etappe laufen Tests, Lint und Build fehlerfrei, danach folgt ein Comm
 
 - `src/domain/`: reine Rechenlogik und Typen. Kein React, keine Datenbank, kein Netz (ESLint erzwingt das).
 - `src/data/`: `repository.ts` definiert die Schnittstellen, `dexieStorage.ts` setzt sie um. Nur hier wird Dexie importiert. `loadPlan.ts` verbindet Daten und Rechenlogik.
-- `src/seed/`: Ketten mit Eigenmarken und Beispielwoche als JSON.
+- `src/seed/`: Ketten, Zutaten mit Schätzpreisen und Beispielwoche als JSON.
 - `src/features/`: Ansichten. `src/ui/`: Formatierung, Stile, Datenzugriff für React.
 - `src/i18n/de.json`: alle sichtbaren Texte.
 
@@ -24,22 +26,25 @@ Nach jeder Etappe laufen Tests, Lint und Build fehlerfrei, danach folgt ein Comm
 
 - Geld in ganzen Cent, Mengen in g, ml oder Stück, Daten als `JJJJ-MM-TT`.
 - Zutaten verbraucht nur der Kochvorgang (`CookBatch`). Felder verteilen seine Portionen.
-- Preisreihenfolge: eigene Filiale, gemeldet in der Filiale, gemeldet in der Kette, Schätzpreis. Ein eigener Preis gilt nie in einer anderen Filiale.
+- Sichtbar ist nur die gerundete Schätzung im Budget-Ring (kommt in Etappe 4), gerechnet wird auf den Cent.
+- Ein eigener Preis geht dem Schätzpreis vor, gilt aber nie in einer anderen Filiale.
+- Die Preise in `seed/ingredients.json` sind grobe Schätzungen ohne Quelle (Stand Dezember 2026, einfache Eigenmarken). Nie als echte Preise darstellen.
+- Feste Preisunterschiede zwischen Ketten gibt es nicht. Gelernt wird je Filiale aus der Kassensumme.
 - Ein Angebot muss am Einkaufstag noch gelten. Danach zählt der normale Preis.
 - Schätzpreise werden anteilig auf andere Packungsgrößen umgerechnet. Ohne Preis bleibt `null` und wird gezählt, nie 0.
 - Eigene Preise werden nur ergänzt, nie überschrieben.
-- `allergens: null` heißt "nicht eingetragen" und erzeugt bei Allergien einen Hinweis.
-- Der Marktvergleich urteilt erst ab 80 % echten, höchstens 60 Tage alten Preisen in beiden Märkten.
+- `allergens: null` heißt "nicht eingetragen" und erzeugt bei Allergien einen Hinweis. Mitgelieferte Mischprodukte bleiben deshalb eher `null`, als unvollständige Angaben zu machen.
 - Plan, Liste und Vorrat gehören zu einem Profil. Rezepte, Zutaten, Märkte und Preise teilen sich alle.
 
 ## Grenzen
 
-- Keine erfundenen Preise, kein "Live-Preis", kein Scraping, kein Tracking, keine Logos.
+- Kein "Live-Preis", kein Scraping, kein Tracking, keine Logos.
 - Keine Kette ist im Code ein Sonderfall.
-- Fremde Daten (ODbL) liegen in eigenen Tabellen mit `ext_` im Namen, getrennt von Nutzerdaten.
-- Open Food Facts: 15 Produktabrufe und 10 Suchen pro Minute und IP, nicht beim Tippen suchen. Open Prices: 120 pro Minute. Kennung über den Header `X-User-Agent`, ohne private E-Mail-Adresse.
+- Version 1 ruft keine fremden Daten ab.
 - Oberfläche zuerst fürs Handy, keine Emojis als Icons, keine Karten in Karten, Kontrast nach WCAG AA.
 
 ## Stand
 
-Etappe 1 von 6 fertig: Gerüst, Datenmodell, Rechenlogik, Beispielwoche.
+Etappe 1 von 6 fertig: Gerüst, Datenmodell, Rechenlogik, Beispielwoche, Zutaten mit Schätzpreisen.
+
+In Etappe 4 aufräumen: gemeldete Preise (`ReportedPrice`, `ext_prices`) und `domain/compare.ts` gehören nicht mehr zu Version 1.
