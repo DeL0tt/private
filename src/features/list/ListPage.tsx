@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { completeShopping, newId, reopenShopping, saveReceipt, updateList, updatePlan } from '../../data/actions'
 import type { PlanView } from '../../data/loadPlan'
 import { localIsoDate } from '../../domain/dates'
@@ -36,6 +36,15 @@ const List = ({ view }: { view: PlanView }) => {
     setOpen(null)
   }
   const locked = state.completed !== null
+  const confirmation = useRef<HTMLHeadingElement>(null)
+  const justCompleted = useRef(false)
+  useEffect(() => {
+    if (!locked || open !== null || !justCompleted.current) return
+    justCompleted.current = false
+    // Die Bestätigung steht oben, der gedrückte Knopf ist weg.
+    confirmation.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [locked, open])
   const all = list.lines.length + list.customItems.length
   const done =
     list.lines.filter((l) => isBought(l, state.bought)).length +
@@ -62,7 +71,9 @@ const List = ({ view }: { view: PlanView }) => {
 
       {state.completed && (
         <section className="mt-5">
-          <h2 className="text-lg font-bold">{t('list.completed', { date: formatDay(state.completed.date) })}</h2>
+          <h2 ref={confirmation} tabIndex={-1} className="text-lg font-bold outline-none">
+            {t('list.completed', { date: formatDay(state.completed.date) })}
+          </h2>
           <p className="text-muted">{t('list.completedText')}</p>
           <ReceiptInfo view={view} />
           <div className="mt-2 flex flex-wrap gap-3">
@@ -179,9 +190,8 @@ const List = ({ view }: { view: PlanView }) => {
           onClose={close}
           onComplete={(everything, total) => {
             save(completeShopping(storage, plan.id, localIsoDate(new Date()), everything, total), () => {
+              justCompleted.current = true
               close()
-              // Die Bestätigung steht oben.
-              window.scrollTo(0, 0)
             })
           }}
         />
@@ -254,7 +264,7 @@ const Item = ({
     <label className="flex min-h-14 flex-1 cursor-pointer items-center gap-4 py-2">
       <input
         type="checkbox"
-        className="size-7 shrink-0 accent-rim"
+        className="size-7 shrink-0 scroll-mt-36 accent-rim"
         checked={checked}
         disabled={disabled}
         onChange={(e) => {

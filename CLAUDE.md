@@ -25,6 +25,7 @@ Nach jeder Etappe laufen Tests, Browsertests, Lint und Build fehlerfrei, danach 
 - Pläne ändern nur die Funktionen in `domain/planEdit.ts`, gespeichert über `updatePlan`. So bleiben Portionen und Kochvorgänge stimmig.
 - Dialoge nie in ein `<form>` legen, verschachtelte Formulare verschlucken das Absenden.
 - `src/i18n/de.json`: alle sichtbaren Texte.
+- `e2e/`: `app.spec.ts` prüft die wichtigsten Abläufe samt Offline-Betrieb, `accessibility.spec.ts` jede Seite mit axe bei 320 px Breite in Hell und Dunkel. Neue Seiten dort eintragen.
 
 `src/data/acceptance.test.ts` prüft die Abnahmekriterien 1 bis 4. Diese Beträge ändern sich nie nebenbei.
 
@@ -59,7 +60,8 @@ Emaille-Geschirr: kühles Weiß, kobaltblauer Rand, der Budget-Ring ist ein Topf
 - Version 1 ruft keine fremden Daten ab.
 - Eine neue Version der App lädt erst nach Tipp auf "Neu laden" (`ui/UpdateNotice.tsx`), nie von selbst beim Einkaufen.
 - Oberfläche zuerst fürs Handy, keine Emojis als Icons, keine Karten in Karten, Kontrast nach WCAG AA.
+- `aria-label` enthält immer den sichtbaren Text des Knopfs. Dialoge geben den Fokus zurück (`ui/controls.tsx`).
 
 ## Stand
 
-Etappe 5 von 6 fertig: alles aus dem Auftrag bis auf Feinschliff, Barrierefreiheit und README (Etappe 6).
+Version 1 ist fertig, alle 6 Etappen sind umgesetzt. Ideen für später stehen in der `README.md`.

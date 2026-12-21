@@ -197,8 +197,16 @@ export const Dialog = ({ title, onClose, children }: { title: string; onClose: (
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   useEffect(() => {
+    const before = document.activeElement
     const dialog = ref.current
     if (dialog && !dialog.open) dialog.showModal()
+    return () => {
+      // React entfernt das Element, ohne es zu schließen. Dann gäbe der Browser den Fokus nicht zurück.
+      dialog?.close()
+      if (before instanceof HTMLElement && before.isConnected && before !== document.body) {
+        before.focus({ preventScroll: true })
+      } else document.querySelector('main')?.focus({ preventScroll: true })
+    }
   }, [])
   return (
     <dialog
@@ -227,6 +235,16 @@ export const ErrorText = ({ children }: { children: ReactNode }) => (
   <p role="alert" className="font-medium text-warn">
     {children}
   </p>
+)
+
+/** Für Adressen, deren Eintrag gelöscht wurde. */
+export const NotFound = ({ back, label }: { back: string; label: string }) => (
+  <>
+    <h1 className="text-2xl font-bold">{t('app.notFound')}</h1>
+    <a href={`#${back}`} className={`${buttonClass('plain')} mt-4`}>
+      {label}
+    </a>
+  </>
 )
 
 /** Zeigt Lade- und Fehlerzustand einheitlich. */

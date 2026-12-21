@@ -43,6 +43,14 @@ const Page = ({ path: [section, id, action] }: { path: string[] }) => {
   return <PlanPage />
 }
 
+const pageTitle = (section: string | undefined): string => {
+  if (section === 'stores' || section === 'weeks' || section === 'settings' || section === 'import') {
+    return t(`${section}.title`)
+  }
+  if (section === 'setup') return t('setup.title')
+  return t(`nav.${SECTIONS.find((s) => s === section) ?? 'plan'}`)
+}
+
 export const App = () => {
   const path = usePath()
   const main = useRef<HTMLElement>(null)
@@ -50,6 +58,10 @@ export const App = () => {
   const started = useRef(false)
   const address = path.join('/')
   const current = SECTIONS.find((s) => s === path[0]) ?? (path[0] === 'stores' ? 'list' : 'plan')
+
+  useEffect(() => {
+    document.title = t('app.title', { page: pageTitle(path[0]) })
+  })
 
   useEffect(() => {
     if (!started.current) {
@@ -64,12 +76,16 @@ export const App = () => {
   }, [address])
 
   return (
-    <div className="mx-auto max-w-6xl md:flex md:flex-col-reverse md:justify-end">
-      <main ref={main} tabIndex={-1} className="px-4 pt-5 pb-28 md:px-8 md:pb-16">
-        <UpdateNotice />
-        {failed && <ErrorText>{t('app.error')}</ErrorText>}
-        <Page path={path} />
-      </main>
+    <div className="mx-auto max-w-6xl">
+      <button
+        type="button"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-20 focus:rounded-lg focus:bg-rim focus:px-4 focus:py-3 focus:font-semibold focus:text-on-rim"
+        onClick={() => {
+          main.current?.focus()
+        }}
+      >
+        {t('nav.skip')}
+      </button>
       <nav
         aria-label={t('nav.label')}
         className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-raised pb-[env(safe-area-inset-bottom)] md:static md:border-0 md:bg-transparent md:px-6 md:pt-4"
@@ -88,6 +104,11 @@ export const App = () => {
           ))}
         </ul>
       </nav>
+      <main ref={main} tabIndex={-1} className="px-4 pt-5 pb-28 md:px-8 md:pb-16">
+        <UpdateNotice />
+        {failed && <ErrorText>{t('app.error')}</ErrorText>}
+        <Page path={path} />
+      </main>
     </div>
   )
 }

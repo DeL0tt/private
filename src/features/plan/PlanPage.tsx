@@ -95,7 +95,7 @@ const Week = ({ view }: { view: PlanView }) => {
     <>
       <header className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
         <div>
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-x-3">
             <h1 className="text-3xl font-bold">{plan.name}</h1>
             <a href="#/settings" className={`${buttonClass('quiet')} -mr-2 shrink-0`}>
               {t('settings.title')}
@@ -222,15 +222,15 @@ const DayView = ({ view, days, slots, onSlot }: DaysProps) => {
           <button
             key={date}
             type="button"
-            aria-label={formatDay(date)}
             aria-pressed={date === day}
-            className="flex min-h-14 min-w-12 flex-1 flex-col items-center justify-center rounded-lg text-muted aria-pressed:bg-rim aria-pressed:text-on-rim"
+            className="relative flex min-h-14 min-w-12 flex-1 flex-col items-center justify-center rounded-lg text-muted aria-pressed:bg-rim aria-pressed:text-on-rim"
             onClick={() => {
               setChosen(date)
             }}
           >
             <span className="text-sm">{formatWeekdayShort(date)}</span>
             <span className="text-lg leading-tight font-bold">{formatDayNumber(date).replace('.', '')}</span>
+            <span className="sr-only">{formatDay(date)}</span>
           </button>
         ))}
       </div>

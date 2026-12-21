@@ -3,7 +3,7 @@ import { ingredientUsedIn, inStock, newId, removeIngredient, swapEverywhere } fr
 import { byId } from '../../domain/demand'
 import { ALLERGENS, DEPARTMENTS, type Ingredient, type Origin, type Unit } from '../../domain/types'
 import { t } from '../../i18n'
-import { Button, buttonClass, Check, Dialog, ErrorText, Ready, SelectField, TextField } from '../../ui/controls'
+import { Button, buttonClass, Check, Dialog, ErrorText, NotFound, Ready, SelectField, TextField } from '../../ui/controls'
 import { amountInput, formatAmount, moneyInput, parseAmount, parseMoney } from '../../ui/format'
 import { go } from '../../ui/router'
 import { loadIngredients, storage, useSave, useWatch } from '../../ui/storage'
@@ -69,7 +69,7 @@ export const IngredientPage = ({ id }: { id: string }) => (
           {ingredient && !ingredient.alwaysAvailable && <OwnPrices ingredient={ingredient} />}
         </>
       ) : (
-        <p>{t('app.notFound')}</p>
+        <NotFound back="/ingredients" label={t('ingredients.title')} />
       )
     }}
   </Ready>

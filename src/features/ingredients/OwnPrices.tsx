@@ -118,7 +118,7 @@ const History = ({
               </span>
               <Button
                 look="quiet"
-                aria-label={t('action.remove', { name: amount })}
+                aria-label={t('action.deleteName', { name: amount })}
                 onClick={() => {
                   save(storage.prices.remove(price.id))
                 }}

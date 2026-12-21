@@ -5,7 +5,7 @@ import { localIsoDate } from '../../domain/dates'
 import { byId, scaleItems } from '../../domain/demand'
 import type { Ingredient, Recipe } from '../../domain/types'
 import { t, tn } from '../../i18n'
-import { Button, buttonClass, CheckGroup, ErrorText, fieldClass, Ready, Stepper, TextField } from '../../ui/controls'
+import { Button, buttonClass, CheckGroup, ErrorText, fieldClass, NotFound, Ready, Stepper, TextField } from '../../ui/controls'
 import { downloadFile } from '../../ui/download'
 import { formatAmount } from '../../ui/format'
 import { fromDraft, ItemsEditor, toDraft } from '../../ui/ItemsEditor'
@@ -80,7 +80,7 @@ const loadRecipe = async (id: string) => ({
 export const RecipePage = ({ id }: { id: string }) => (
   <Ready of={useWatch(useCallback(() => loadRecipe(id), [id]))}>
     {({ recipe, ingredients }) =>
-      recipe ? <RecipeDetails recipe={recipe} ingredients={ingredients} /> : <p>{t('app.notFound')}</p>
+      recipe ? <RecipeDetails recipe={recipe} ingredients={ingredients} /> : <NotFound back="/recipes" label={t('recipes.title')} />
     }
   </Ready>
 )
@@ -143,7 +143,7 @@ export const RecipeEditPage = ({ id }: { id: string }) => (
       recipe || id === 'new' ? (
         <RecipeForm recipe={recipe ?? null} usedIn={usedIn} ingredients={ingredients} />
       ) : (
-        <p>{t('app.notFound')}</p>
+        <NotFound back="/recipes" label={t('recipes.title')} />
       )
     }
   </Ready>

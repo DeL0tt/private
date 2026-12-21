@@ -23,6 +23,10 @@
   :root {
     color-scheme: light dark;
   }
+  html {
+    /* Fokussiertes nie unter der Navigation am unteren Rand verstecken. */
+    scroll-padding-bottom: 5rem;
+  }
   body {
     background: var(--color-paper);
     color: var(--color-ink);
