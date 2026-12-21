@@ -29,7 +29,11 @@ npm run preview
 
 ## Veröffentlichen
 
-`npm run build` legt die fertige App in `dist` ab. Diesen Ordner kannst du auf jeden Webspace für statische Dateien legen, auch in einen Unterordner. Es gibt keinen Server, keine Schlüssel und keine laufenden Dienste.
+Jede Änderung am Zweig `default` wird geprüft, gebaut und über GitHub Pages veröffentlicht (`.github/workflows/pages.yml`). Dafür muss im Repo einmalig unter "Settings", "Pages" als Quelle "GitHub Actions" eingestellt sein.
+
+Die Daten hängen an der Adresse der App. Vor einem Umzug oder dem Umbenennen des Repos eine Sicherung speichern und danach wieder einlesen.
+
+Es geht auch von Hand: `npm run build` legt die fertige App in `dist` ab. Diesen Ordner kannst du auf jeden Webspace für statische Dateien legen, auch in einen Unterordner. Es gibt keinen Server, keine Schlüssel und keine laufenden Dienste.
 
 Installieren und offline nutzen geht nur über eine `https`-Adresse oder auf dem eigenen Rechner (`localhost`).
 

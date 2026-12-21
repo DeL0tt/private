@@ -13,6 +13,8 @@ Web-App: Mahlzeiten planen, Einkaufsliste mit Budget daraus ableiten. Daten lieg
 
 Nach jeder Etappe laufen Tests, Browsertests, Lint und Build fehlerfrei, danach folgt ein Commit.
 
+`.github/workflows/pages.yml` prüft jeden Pull Request und veröffentlicht `default` über GitHub Pages. Fehlschläge verhindern die Veröffentlichung.
+
 ## Architektur
 
 - `src/domain/`: reine Rechenlogik und Typen. Kein React, keine Datenbank, kein Netz (ESLint erzwingt das).
