@@ -1,7 +1,7 @@
 import { checkPlan, type PlanIssue } from '../domain/checks'
 import { byId, planDemand } from '../domain/demand'
 import { buildShoppingList, type ShoppingList } from '../domain/shopping'
-import type { Ingredient, IsoDate, Plan, Product, Profile, Recipe, Store } from '../domain/types'
+import type { Ingredient, IsoDate, ListState, Plan, Product, Profile, Recipe, Store } from '../domain/types'
 import type { Storage } from './repository'
 
 export interface PlanView {
@@ -10,9 +10,20 @@ export interface PlanView {
   store: Store | null
   recipes: Map<string, Recipe>
   ingredients: Map<string, Ingredient>
+  demand: Map<string, number>
+  /** Vorrat, mit dem diese Liste rechnet. */
+  stock: Map<string, number>
+  state: ListState
   list: ShoppingList
   issues: PlanIssue[]
 }
+
+export const emptyList = (planId: string): ListState => ({
+  planId,
+  bought: {},
+  customItems: [],
+  completed: null,
+})
 
 /** Lädt alles zu einem Plan und rechnet die Einkaufsliste für einen Markt aus. */
 export const loadPlan = async (
@@ -26,7 +37,7 @@ export const loadPlan = async (
   if (!plan || !profile) return null
 
   const wantedStore = storeId ?? plan.storeId ?? profile.homeStoreId
-  const [recipeList, ingredientList, productList, choices, stockItems, listState, reportedPrices] =
+  const [recipeList, ingredientList, productList, choices, stockItems, savedState, reportedPrices] =
     await Promise.all([
       storage.recipes.list(),
       storage.ingredients.list(),
@@ -48,19 +59,30 @@ export const loadPlan = async (
     if (product && choice.storeId === store?.id) chosen.set(choice.ingredientId, product)
   }
 
+  const state = savedState ?? emptyList(plan.id)
+  const demand = planDemand(plan, recipes, ingredients)
+  const stock = new Map(
+    state.completed
+      ? Object.entries(state.completed.stockBefore)
+      : stockItems.map((s) => [s.ingredientId, s.amount]),
+  )
+
   return {
     plan,
     profile,
     store,
     recipes,
     ingredients,
+    demand,
+    stock,
+    state,
     issues: checkPlan(plan, profile, recipes, ingredients),
     list: buildShoppingList({
-      demand: planDemand(plan, recipes, ingredients),
+      demand,
       ingredients,
-      stock: new Map(stockItems.map((s) => [s.ingredientId, s.amount])),
+      stock,
       products: chosen,
-      customItems: listState?.customItems ?? [],
+      customItems: state.customItems,
       budget: plan.budget,
       prices: { store, ownPrices, reportedPrices, today, shoppingDate: plan.shoppingDate },
     }),

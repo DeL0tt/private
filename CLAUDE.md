@@ -16,7 +16,7 @@ Nach jeder Etappe laufen Tests, Lint und Build fehlerfrei, danach folgt ein Comm
 
 - `src/domain/`: reine Rechenlogik und Typen. Kein React, keine Datenbank, kein Netz (ESLint erzwingt das).
 - `src/data/`: `repository.ts` definiert die Schnittstellen, `dexieStorage.ts` setzt sie um. Nur hier wird Dexie importiert. `loadPlan.ts` verbindet Daten und Rechenlogik.
-- `src/seed/`: Ketten, Zutaten mit Schätzpreisen und Beispielwoche als JSON.
+- `src/seed/`: Ketten, Zutaten mit Schätzpreisen, Rezepte und Beispielwoche als JSON. Neue Einträge erreichen bestehende Nutzer erst mit höherer Version in `data/seed.ts`.
 - `src/features/`: Ansichten. `src/ui/`: Formatierung, Stile, Datenzugriff für React.
 - Seiten laufen über Adressen hinter `#` (`ui/router.ts`). Daten liest `useWatch`, Änderungen gehen über `data/actions.ts`.
 - Pläne ändern nur die Funktionen in `domain/planEdit.ts`, gespeichert über `updatePlan`. So bleiben Portionen und Kochvorgänge stimmig.
@@ -32,6 +32,8 @@ Nach jeder Etappe laufen Tests, Lint und Build fehlerfrei, danach folgt ein Comm
 - Sichtbar ist nur die gerundete Schätzung im Budget-Ring (`ui/BudgetRing.tsx`), gerechnet wird auf den Cent.
 - Ein eigener Preis geht dem Schätzpreis vor, gilt aber nie in einer anderen Filiale.
 - Die Preise in `seed/ingredients.json` sind grobe Schätzungen ohne Quelle (Stand Dezember 2026, einfache Eigenmarken). Nie als echte Preise darstellen.
+- Abhaken speichert die gekaufte Menge (`ListState.bought`), kein bloßes Häkchen. Braucht der Plan später mehr, ist der Posten wieder offen.
+- "Einkauf abschließen" bucht haltbare Reste in den Vorrat. Die abgeschlossene Liste rechnet weiter mit dem Vorrat von vorher (`completed.stockBefore`).
 - Feste Preisunterschiede zwischen Ketten gibt es nicht. Gelernt wird je Filiale aus der Kassensumme.
 - Ein Angebot muss am Einkaufstag noch gelten. Danach zählt der normale Preis.
 - Schätzpreise werden anteilig auf andere Packungsgrößen umgerechnet. Ohne Preis bleibt `null` und wird gezählt, nie 0.
@@ -52,7 +54,7 @@ Emaille-Geschirr: kühles Weiß, kobaltblauer Rand, der Budget-Ring ist ein Topf
 
 ## Stand
 
-Etappe 2 von 6 fertig: Wochenplan, Rezepte, Zutaten, Vorlagen, Anzeige des Budget-Rings. Die Einkaufsliste ist noch nicht abhakbar.
+Etappe 3 von 6 fertig: Wochenplan, Rezepte, Zutaten, Vorlagen, Einkaufsliste, Vorrat, Märkte, Anzeige des Budget-Rings. Der gewählte Markt beeinflusst die Schätzung erst ab Etappe 4.
 
 Für Etappe 4 offen: Tauschvorschläge am Ring, eigene Preise, Lernen aus der Kassensumme.
 

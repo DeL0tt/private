@@ -1,4 +1,4 @@
-import type { Ingredient } from '../domain/types'
+import type { Ingredient, Recipe } from '../domain/types'
 import type { DemoData } from '../seed'
 import type { Storage } from './repository'
 
@@ -9,15 +9,30 @@ const addMissing = async <T extends { id: string }>(
   for (const item of items) if (!(await repo.get(item.id))) await repo.put(item)
 }
 
-/** Bei neuen mitgelieferten Zutaten erhöhen. Gelöschte kommen sonst nicht zurück. */
-const INGREDIENTS_VERSION = '1'
+/** Bei neuen mitgelieferten Einträgen erhöhen. Gelöschte kommen sonst nicht zurück. */
+const VERSIONS = { ingredients: '1', recipes: '1' }
 
-/** Legt die mitgelieferten Zutaten einmalig an, ohne vorhandene zu ändern. */
-export const ensureIngredients = (storage: Storage, ingredients: readonly Ingredient[]): Promise<void> =>
+/** Legt mitgelieferte Zutaten und Rezepte einmalig an, ohne vorhandene zu ersetzen. */
+export const ensureStarter = (
+  storage: Storage,
+  starter: { ingredients: readonly Ingredient[]; recipes: readonly Recipe[] },
+): Promise<void> =>
   storage.atomic(async () => {
-    if ((await storage.settings.get('ingredients'))?.value === INGREDIENTS_VERSION) return
-    await addMissing(storage.ingredients, ingredients)
-    await storage.settings.put({ id: 'ingredients', value: INGREDIENTS_VERSION })
+    const isDone = async (id: keyof typeof VERSIONS) => (await storage.settings.get(id))?.value === VERSIONS[id]
+    const done = (id: keyof typeof VERSIONS) => storage.settings.put({ id, value: VERSIONS[id] })
+    if (!(await isDone('ingredients'))) {
+      await addMissing(storage.ingredients, starter.ingredients)
+      await done('ingredients')
+    }
+    if (!(await isDone('recipes'))) {
+      await addMissing(storage.recipes, starter.recipes)
+      // Frühere Fassungen kannten die Beispielrezepte noch ohne Zubereitung.
+      for (const { id, steps } of starter.recipes) {
+        const saved = await storage.recipes.get(id)
+        if (saved?.steps.length === 0) await storage.recipes.put({ ...saved, steps })
+      }
+      await done('recipes')
+    }
   })
 
 /** Legt die Beispielwoche an und öffnet sie. Vorhandene Einträge bleiben unverändert. */

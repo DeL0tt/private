@@ -12,7 +12,15 @@ const approx = (cents: Cents) =>
   cents < 50 ? t('budget.under1') : t('budget.approx', { euros: Math.round(cents / 100) })
 
 /** Budget als Topf von oben. Alle Beträge sind gerundete Schätzungen. */
-export const BudgetRing = ({ list, budget }: { list: ShoppingList; budget: Cents }) => {
+export const BudgetRing = ({
+  list,
+  budget,
+  compact = false,
+}: {
+  list: ShoppingList
+  budget: Cents
+  compact?: boolean
+}) => {
   const [open, setOpen] = useState(false)
   const detailsId = useId()
   const { total, unpriced } = list.totals
@@ -41,7 +49,7 @@ export const BudgetRing = ({ list, budget }: { list: ShoppingList; budget: Cents
           setOpen(!open)
         }}
       >
-        <span className="relative block w-32 shrink-0">
+        <span className={`relative block shrink-0 ${compact ? 'w-26 text-sm' : 'w-32'}`}>
           <svg viewBox="-1 0 122 100" aria-hidden="true" className={`block w-full ${color}`}>
             <g fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
               <path d="M10 38 Q2 38 2.5 50 Q2 62 10 62" />
@@ -65,7 +73,7 @@ export const BudgetRing = ({ list, budget }: { list: ShoppingList; budget: Cents
           </svg>
           <span className="absolute inset-0 flex flex-col items-center justify-center leading-tight tabular-nums">
             <span className="font-bold">{t('budget.approx', { euros })}</span>
-            <span className="text-sm text-muted">{t('budget.of', { budget: formatMoney(budget) })}</span>
+            <span className={`text-muted ${compact ? 'text-xs' : 'text-sm'}`}>{t('budget.of', { budget: formatMoney(budget) })}</span>
           </span>
         </span>
         <span>

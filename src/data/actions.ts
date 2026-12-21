@@ -1,5 +1,7 @@
+import { buyAll, stockAfter, undoStock } from '../domain/shopping'
 import { copyPlan, planUses, swapInPlan, swapInRecipe } from '../domain/planEdit'
-import type { IsoDate, Plan, Profile, Swap } from '../domain/types'
+import type { Chain, IsoDate, ListState, Plan, Profile, Store, Swap } from '../domain/types'
+import { emptyList, loadPlan } from './loadPlan'
 import type { Storage } from './repository'
 
 /** Eigene Zufalls-ID, weil `crypto.randomUUID` ohne HTTPS fehlt. */
@@ -65,6 +67,9 @@ export const ingredientUsedIn = async (storage: Storage, ingredientId: string): 
   ]
 }
 
+export const inStock = async (storage: Storage, ingredientId: string): Promise<boolean> =>
+  (await storage.stock.list()).some((s) => s.ingredientId === ingredientId)
+
 /** Löscht nur, was nirgends gebraucht wird. Meldet, ob gelöscht wurde. */
 export const removeRecipe = (storage: Storage, id: string): Promise<boolean> =>
   storage.atomic(async () => {
@@ -76,6 +81,7 @@ export const removeRecipe = (storage: Storage, id: string): Promise<boolean> =>
 export const removeIngredient = (storage: Storage, id: string): Promise<boolean> =>
   storage.atomic(async () => {
     if ((await ingredientUsedIn(storage, id)).length > 0) return false
+    if (await inStock(storage, id)) return false
     await storage.ingredients.remove(id)
     return true
   })
@@ -85,4 +91,84 @@ export const swapEverywhere = (storage: Storage, swap: Swap): Promise<void> =>
   storage.atomic(async () => {
     await storage.recipes.putMany((await storage.recipes.list()).map((r) => swapInRecipe(r, swap)))
     await storage.plans.putMany((await storage.plans.list()).map((p) => swapInPlan(p, swap)))
+  })
+
+export const updateList = (
+  storage: Storage,
+  planId: string,
+  change: (state: ListState) => ListState,
+): Promise<void> =>
+  storage.atomic(async () => {
+    await storage.listStates.put(change((await storage.listStates.get(planId)) ?? emptyList(planId)))
+  })
+
+/** Übernimmt gekaufte Mengen in den Vorrat und zieht ab, was der Plan verbraucht. */
+export const completeShopping = (
+  storage: Storage,
+  planId: string,
+  today: IsoDate,
+  everythingBought: boolean,
+): Promise<void> =>
+  storage.atomic(async () => {
+    const view = await loadPlan(storage, planId, today)
+    if (!view || view.state.completed) return
+    const { demand, ingredients, stock, list, state, profile } = view
+    const bought = everythingBought ? buyAll(list, state.bought) : state.bought
+    const after = stockAfter({ demand, ingredients, stock, bought })
+    await storage.stock.replace(profile.id, after)
+    await storage.listStates.put({
+      ...state,
+      bought,
+      completed: {
+        date: today,
+        stockBefore: Object.fromEntries(stock),
+        stockAfter: Object.fromEntries(after),
+      },
+    })
+  })
+
+export const reopenShopping = (storage: Storage, planId: string): Promise<void> =>
+  storage.atomic(async () => {
+    const [plan, state] = [await storage.plans.get(planId), await storage.listStates.get(planId)]
+    if (!plan || !state?.completed) return
+    const current = await storage.stock.listByProfile(plan.profileId)
+    await storage.stock.replace(
+      plan.profileId,
+      undoStock(new Map(current.map((s) => [s.ingredientId, s.amount])), state.completed),
+    )
+    await storage.listStates.put({ ...state, completed: null })
+  })
+
+/** Speichert einen Markt, bei Bedarf samt selbst angelegter Kette. Der erste wird Stammmarkt. */
+export const saveStore = (storage: Storage, store: Store, ownChain: Chain | null): Promise<void> =>
+  storage.atomic(async () => {
+    if (ownChain) await storage.chains.put(ownChain)
+    const isFirst = (await storage.stores.list()).length === 0
+    await storage.stores.put(store)
+    if (isFirst) {
+      const profiles = await storage.profiles.list()
+      await storage.profiles.putMany(profiles.map((p) => ({ ...p, homeStoreId: store.id })))
+    }
+    await removeUnusedChains(storage)
+  })
+
+const removeUnusedChains = async (storage: Storage) => {
+  const used = new Set((await storage.stores.list()).map((s) => s.chainId))
+  for (const chain of await storage.chains.list()) if (!used.has(chain.id)) await storage.chains.remove(chain.id)
+}
+
+/** Löscht einen Markt samt seinen Preisen und löst alle Verweise darauf. */
+export const removeStore = (storage: Storage, id: string): Promise<void> =>
+  storage.atomic(async () => {
+    for (const price of await storage.prices.listByStore(id)) await storage.prices.remove(price.id)
+    for (const choice of await storage.productChoices.list()) {
+      if (choice.storeId === id) await storage.productChoices.remove(choice.id)
+    }
+    const [plans, profiles] = [await storage.plans.list(), await storage.profiles.list()]
+    await storage.plans.putMany(plans.filter((p) => p.storeId === id).map((p) => ({ ...p, storeId: null })))
+    await storage.profiles.putMany(
+      profiles.filter((p) => p.homeStoreId === id).map((p) => ({ ...p, homeStoreId: null })),
+    )
+    await storage.stores.remove(id)
+    await removeUnusedChains(storage)
   })

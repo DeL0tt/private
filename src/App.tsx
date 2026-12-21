@@ -1,20 +1,24 @@
 import { useEffect, useRef } from 'react'
-import { ensureIngredients } from './data/seed'
+import { ensureStarter } from './data/seed'
 import { IngredientPage, IngredientsPage } from './features/ingredients/Ingredients'
 import { ListPage } from './features/list/ListPage'
 import { PlanPage } from './features/plan/PlanPage'
 import { RecipeEditPage, RecipePage, RecipesPage } from './features/recipes/Recipes'
+import { StockPage } from './features/stock/StockPage'
+import { StoresPage } from './features/stores/StoresPage'
 import { WeeksPage } from './features/weeks/WeeksPage'
 import { t } from './i18n'
-import { builtInIngredients } from './seed'
+import { builtInIngredients, builtInRecipes } from './seed'
 import { ErrorText } from './ui/controls'
 import { usePath } from './ui/router'
 import { storage, useSave } from './ui/storage'
 
-const SECTIONS = ['plan', 'list', 'recipes', 'ingredients'] as const
+const SECTIONS = ['plan', 'list', 'stock', 'recipes', 'ingredients'] as const
 
 const Page = ({ path: [section, id, action] }: { path: string[] }) => {
   if (section === 'list') return <ListPage />
+  if (section === 'stock') return <StockPage />
+  if (section === 'stores') return <StoresPage />
   if (section === 'weeks') return <WeeksPage />
   if (section === 'ingredients') return id ? <IngredientPage key={id} id={id} /> : <IngredientsPage />
   if (section === 'recipes') {
@@ -30,12 +34,12 @@ export const App = () => {
   const { failed, save } = useSave()
   const started = useRef(false)
   const address = path.join('/')
-  const current = SECTIONS.find((s) => s === path[0]) ?? 'plan'
+  const current = SECTIONS.find((s) => s === path[0]) ?? (path[0] === 'stores' ? 'list' : 'plan')
 
   useEffect(() => {
     if (!started.current) {
       started.current = true
-      save(ensureIngredients(storage, builtInIngredients))
+      save(ensureStarter(storage, { ingredients: builtInIngredients, recipes: builtInRecipes }))
       return
     }
     // Nach einem Seitenwechsel oben beginnen, auch für Tastatur und Screenreader.

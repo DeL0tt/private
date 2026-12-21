@@ -203,9 +203,18 @@ export interface CustomItem {
   department: Department
 }
 
+/** Mengen je Zutat in deren Einheit. */
+export type Amounts = Record<string, number>
+
 /** Was auf der Liste eines Plans abgehakt oder ergänzt wurde. */
 export interface ListState {
   planId: string
-  checked: string[]
+  /**
+   * Abgehakte Mengen je Zutat, für eigene Posten je `customKey`. Mit Menge statt
+   * Häkchen fällt auf, wenn der Plan später mehr braucht.
+   */
+  bought: Amounts
   customItems: CustomItem[]
+  /** Nach dem Abschluss rechnet die Liste mit dem Vorrat von vorher weiter. */
+  completed: { date: IsoDate; stockBefore: Amounts; stockAfter: Amounts } | null
 }

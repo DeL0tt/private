@@ -1,10 +1,10 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { slotKey, slotsInRange } from '../domain/dates'
-import { carryOver } from '../domain/shopping'
 import type { CookBatch, Plan, Profile } from '../domain/types'
 import { ALLERGENS, DEPARTMENTS, MEALS } from '../domain/types'
 import { builtInChains, demo } from '../seed'
+import { activePlan, completeShopping, saveCopy } from './actions'
 import { createDexieStorage } from './dexieStorage'
 import { loadPlan } from './loadPlan'
 import type { Storage } from './repository'
@@ -37,13 +37,15 @@ describe('Beispielwoche', () => {
   })
 
   it('überträgt 550 g Reis und 250 g Haferflocken, danach kostet derselbe Plan 29,43 €', async () => {
-    const { list, profile } = await load()
-    await storage.stock.replace(profile.id, carryOver(list, new Map()))
+    const { profile, plan } = await load()
+    await completeShopping(storage, plan.id, today, true)
     expect(await storage.stock.listByProfile(profile.id)).toEqual([
       { profileId: profile.id, ingredientId: 'haferflocken', amount: 250 },
       { profileId: profile.id, ingredientId: 'reis', amount: 550 },
     ])
-    expect((await load()).list.totals.total).toBe(2943)
+    expect((await load()).list.totals.total).toBe(3181)
+    await saveCopy(storage, plan, { startDate: '2027-01-10', name: 'Folgewoche', isTemplate: false })
+    expect((await load((await activePlan(storage))?.id)).list.totals.total).toBe(2943)
   })
 
   it('kostet mit eigenem Skyr-Preis 32,71 €, aber nur in dieser Filiale', async () => {

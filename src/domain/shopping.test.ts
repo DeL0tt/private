@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { compareStores } from './compare'
 import { applySwaps, byId, scaleItems } from './demand'
 import { ingredient, prices } from './fixtures'
-import { buildShoppingList, carryOver, mostExpensive, packsNeeded, type ShoppingInput } from './shopping'
+import { buildShoppingList, buyAll, isBought, mostExpensive, packsNeeded, stockAfter, undoStock, type ShoppingInput } from './shopping'
 
 const build = (over: Partial<ShoppingInput> = {}) => {
   const items = [
@@ -68,10 +68,44 @@ describe('buildShoppingList', () => {
   })
 })
 
-describe('carryOver', () => {
-  it('behält nur haltbare Reste und lässt andere Vorräte stehen', () => {
-    const stock = new Map([['a', 100], ['c', 40]])
-    expect(carryOver(build({ stock }), stock)).toEqual(new Map([['b', 400], ['c', 40]]))
+describe('Abhaken', () => {
+  const list = build({ customItems: [{ id: '1', name: 'Seife', packs: 2, cents: null, department: 'other' }] })
+  const beans = list.lines[1]
+  if (!beans) throw new Error('Bohnen fehlen')
+
+  it('gilt nur, solange die gekaufte Menge reicht', () => {
+    expect(isBought(beans, {})).toBe(false)
+    expect(isBought(beans, { b: 1000 })).toBe(true)
+    expect(isBought(beans, { b: 500 })).toBe(false)
+  })
+  it('kauft alles, ohne schon Gekauftes zu verkleinern', () => {
+    expect(buyAll(list, { b: 1500 })).toEqual({ a: 500, b: 1500, 'custom:1': 2 })
+  })
+})
+
+describe('Vorrat nach dem Einkauf', () => {
+  const ingredients = byId([
+    ingredient({ id: 'a' }),
+    ingredient({ id: 'b', storable: true }),
+    ingredient({ id: 'c' }),
+    ingredient({ id: 'd', storable: true }),
+  ])
+  const demand = new Map([['a', 500], ['b', 600]])
+  const after = (stock: Map<string, number>, bought: Record<string, number>) =>
+    Object.fromEntries(stockAfter({ demand, ingredients, stock, bought }))
+
+  it('behält nur haltbare Reste und lässt Unbeteiligtes stehen', () => {
+    expect(after(new Map([['a', 100], ['c', 40]]), { a: 500, b: 1000 })).toEqual({ b: 400, c: 40 })
+  })
+  it('wird nie negativ, wenn etwas nicht gekauft wurde', () => {
+    expect(after(new Map([['b', 100]]), {})).toEqual({})
+  })
+  it('nimmt auf, was gekauft, aber nicht mehr verplant ist', () => {
+    expect(after(new Map(), { d: 500, 'custom:1': 1 })).toEqual({ d: 500 })
+  })
+  it('lässt sich zurücknehmen und behält spätere Korrekturen', () => {
+    const change = { stockBefore: { b: 100 }, stockAfter: { b: 500, d: 50 } }
+    expect(Object.fromEntries(undoStock(new Map([['b', 450], ['c', 7]]), change))).toEqual({ b: 50, c: 7 })
   })
 })
 

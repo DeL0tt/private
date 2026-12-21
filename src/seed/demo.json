@@ -4,19 +4,6 @@
     "id": "demo-profile", "name": "Beispielwoche", "persons": 1, "budget": 3500, "diet": "all",
     "allergies": [], "dislikes": ["Tomaten", "Magerquark"], "equipment": [], "homeStoreId": "demo-store"
   },
-  "recipes": [
-    { "id": "skyr-haferflocken", "name": "Skyr mit Haferflocken und Banane", "portions": 1, "steps": [], "items": [
-      { "ingredientId": "skyr", "amount": 250 }, { "ingredientId": "haferflocken", "amount": 50 }, { "ingredientId": "bananen", "amount": 150 } ] },
-    { "id": "haehnchencurry", "name": "Hähnchencurry", "portions": 3, "steps": [], "items": [
-      { "ingredientId": "haehnchenbrust", "amount": 600 }, { "ingredientId": "tk-gemuese", "amount": 750 }, { "ingredientId": "reis", "amount": 225 },
-      { "ingredientId": "kraeuterfrischkaese", "amount": 50 }, { "ingredientId": "currypulver", "amount": null } ] },
-    { "id": "reispfanne", "name": "Reispfanne", "portions": 3, "steps": [], "items": [
-      { "ingredientId": "kidneybohnen", "amount": 2 }, { "ingredientId": "paprika", "amount": 500 }, { "ingredientId": "tk-gemuese", "amount": 750 },
-      { "ingredientId": "eier", "amount": 6 }, { "ingredientId": "reis", "amount": 225 }, { "ingredientId": "gewuerze", "amount": null } ] },
-    { "id": "brot-rohkost", "name": "Vollkornbrot mit Rohkost", "portions": 1, "steps": [], "items": [
-      { "ingredientId": "vollkornbrot", "amount": 100 }, { "ingredientId": "aufschnitt", "amount": 40 }, { "ingredientId": "kraeuterfrischkaese", "amount": 25 },
-      { "ingredientId": "moehren", "amount": 200 }, { "ingredientId": "gurke", "amount": 130 } ] }
-  ],
   "plan": {
     "id": "demo-plan", "profileId": "demo-profile", "name": "Beispielwoche",
     "start": { "date": "2027-01-03", "meal": "dinner" }, "end": { "date": "2027-01-08", "meal": "breakfast" },

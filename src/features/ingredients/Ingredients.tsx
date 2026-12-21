@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { ingredientUsedIn, newId, removeIngredient, swapEverywhere } from '../../data/actions'
+import { ingredientUsedIn, inStock, newId, removeIngredient, swapEverywhere } from '../../data/actions'
 import { byId } from '../../domain/demand'
 import { ALLERGENS, DEPARTMENTS, type Ingredient, type Origin, type Unit } from '../../domain/types'
 import { t } from '../../i18n'
@@ -55,14 +55,15 @@ export const IngredientsPage = () => {
 const load = async (id: string) => ({
   all: await loadIngredients(),
   usedIn: await ingredientUsedIn(storage, id),
+  stocked: await inStock(storage, id),
 })
 
 export const IngredientPage = ({ id }: { id: string }) => (
   <Ready of={useWatch(useCallback(() => load(id), [id]))}>
-    {({ all, usedIn }) => {
+    {({ all, usedIn, stocked }) => {
       const ingredient = all.find((i) => i.id === id)
       return ingredient || id === 'new' ? (
-        <IngredientForm ingredient={ingredient ?? null} all={all} usedIn={usedIn} />
+        <IngredientForm ingredient={ingredient ?? null} all={all} usedIn={usedIn} stocked={stocked} />
       ) : (
         <p>{t('app.notFound')}</p>
       )
@@ -94,10 +95,12 @@ const IngredientForm = ({
   ingredient,
   all,
   usedIn,
+  stocked,
 }: {
   ingredient: Ingredient | null
   all: Ingredient[]
   usedIn: string[]
+  stocked: boolean
 }) => {
   const [values, setValues] = useState(ingredient ?? BLANK)
   const [packSize, setPackSize] = useState(amountInput(values.packSize))
@@ -163,12 +166,12 @@ const IngredientForm = ({
           label={t('ingredients.unit')}
           value={values.unit}
           options={UNITS}
-          disabled={usedIn.length > 0}
+          disabled={usedIn.length > 0 || stocked}
           onValue={(unit) => {
             set({ unit })
           }}
         />
-        {usedIn.length > 0 && <p className="mt-1 text-sm text-muted">{t('ingredients.unitLocked')}</p>}
+        {(usedIn.length > 0 || stocked) && <p className="mt-1 text-sm text-muted">{t('ingredients.unitLocked')}</p>}
       </div>
       <TextField
         label={t('ingredients.packSize', { unit: t(`unit.${values.unit}`) })}
@@ -269,7 +272,7 @@ const IngredientForm = ({
             {t('swap.everywhere')}
           </Button>
         )}
-        {ingredient && usedIn.length === 0 && (
+        {ingredient && usedIn.length === 0 && !stocked && (
           <Button
             look="warn"
             onClick={() => {
@@ -280,6 +283,9 @@ const IngredientForm = ({
           </Button>
         )}
       </div>
+      {ingredient && usedIn.length === 0 && stocked && (
+        <p className="text-sm text-muted">{t('ingredients.inStock')}</p>
+      )}
       {ingredient && usedIn.length > 0 && (
         <p className="text-sm text-muted">{t('recipes.inUse', { names: [...new Set(usedIn)].join(', ') })}</p>
       )}

@@ -120,7 +120,7 @@ export const WeeksPage = () => {
         <CopyDialog source={open.plan} asTemplate={open.kind === 'template'} onClose={close} />
       )}
       {open?.kind === 'delete' && (
-        <Dialog title={t('weeks.deleteTitle', { name: open.plan.name })} onClose={close}>
+        <Dialog title={t('action.deleteTitle', { name: open.plan.name })} onClose={close}>
           <p>{t('weeks.deleteText')}</p>
           <div className="mt-6 flex gap-3">
             <Button
