@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { newId, updatePlan } from '../../data/actions'
 import type { PlanView } from '../../data/loadPlan'
-import { checkItems, MAX_LEFTOVER_DAYS } from '../../domain/checks'
+import { checkItems, MAX_LEFTOVER_DAYS, missingEquipment } from '../../domain/checks'
 import { compareSlots, daysBetween, slotKey, slotsInRange } from '../../domain/dates'
 import { scaleItems } from '../../domain/demand'
 import {
@@ -18,7 +18,7 @@ import type { CookBatch, Plan, Recipe, RecipeItem, SlotRef } from '../../domain/
 import { t, tn } from '../../i18n'
 import { Button, buttonClass, Check, Dialog, ErrorText, Stepper, TextField } from '../../ui/controls'
 import { formatAmount, formatWeekday } from '../../ui/format'
-import { foodIssueText, Issues } from '../../ui/issues'
+import { equipmentText, foodIssueText, Issues } from '../../ui/issues'
 import { fromDraft, ItemsEditor, toDraft } from '../../ui/ItemsEditor'
 import { storage, useSave } from '../../ui/storage'
 import { SwapForm } from '../../ui/SwapForm'
@@ -197,9 +197,12 @@ const PickMeal = ({
               >
                 {recipe.name}
                 <Issues
-                  texts={checkItems(recipe.items, view.profile, view.ingredients).map((i) =>
-                    foodIssueText(i, view.ingredients),
-                  )}
+                  texts={[
+                    ...checkItems(recipe.items, view.profile, view.ingredients).map((i) =>
+                      foodIssueText(i, view.ingredients),
+                    ),
+                    ...missingEquipment(recipe, view.profile).map(equipmentText),
+                  ]}
                 />
               </button>
             </li>

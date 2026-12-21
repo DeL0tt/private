@@ -2,7 +2,7 @@
   "stores": [{ "id": "demo-store", "chainId": "edeka", "name": "Beispielfiliale" }],
   "profile": {
     "id": "demo-profile", "name": "Beispielwoche", "persons": 1, "budget": 3500, "diet": "all",
-    "allergies": [], "dislikes": ["Tomaten", "Magerquark"], "equipment": [], "homeStoreId": "demo-store"
+    "allergies": [], "dislikes": ["Tomaten", "Magerquark"], "equipment": ["stove", "oven", "microwave", "blender"], "homeStoreId": "demo-store"
   },
   "plan": {
     "id": "demo-plan", "profileId": "demo-profile", "name": "Beispielwoche",

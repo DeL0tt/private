@@ -1,5 +1,5 @@
-import { useState, useSyncExternalStore } from 'react'
-import { updatePlan } from '../../data/actions'
+import { useCallback, useState, useSyncExternalStore } from 'react'
+import { activeProfile, updatePlan } from '../../data/actions'
 import type { PlanView } from '../../data/loadPlan'
 import { seedDemo } from '../../data/seed'
 import { localIsoDate, slotKey, slotsInRange } from '../../domain/dates'
@@ -10,7 +10,8 @@ import { Button, buttonClass, Dialog, ErrorText, Ready } from '../../ui/controls
 import { formatAmount, formatDay, formatDayNumber, formatWeekday, formatWeekdayShort } from '../../ui/format'
 import { Issues, mentionsAllergy, planIssueText } from '../../ui/issues'
 import { fromDraft, ItemsEditor, toDraft } from '../../ui/ItemsEditor'
-import { storage, useSave } from '../../ui/storage'
+import { go } from '../../ui/router'
+import { storage, useSave, useWatch } from '../../ui/storage'
 import { EditPeriodDialog, NewWeekDialog } from '../weeks/PeriodDialogs'
 import { BudgetRing } from '../budget/BudgetRing'
 import { SlotDialog } from './SlotDialog'
@@ -36,6 +37,7 @@ export const PlanPage = () => (
 export const EmptyPlan = () => {
   const [creating, setCreating] = useState(false)
   const { failed, save } = useSave()
+  const profile = useWatch(useCallback(() => activeProfile(storage), []))
   return (
     <section className="max-w-md py-10">
       <h1 className="text-3xl font-bold">{t('empty.title')}</h1>
@@ -44,7 +46,8 @@ export const EmptyPlan = () => {
         <Button
           look="primary"
           onClick={() => {
-            setCreating(true)
+            if (profile.state === 'ready' && !profile.data) go('/setup')
+            else setCreating(true)
           }}
         >
           {t('empty.own')}
@@ -56,6 +59,14 @@ export const EmptyPlan = () => {
         >
           {t('empty.demo')}
         </Button>
+      </div>
+      <div className="mt-4 -ml-2 flex flex-wrap gap-x-3">
+        <a href="#/import" className={buttonClass('quiet')}>
+          {t('import.title')}
+        </a>
+        <a href="#/settings" className={buttonClass('quiet')}>
+          {t('settings.title')}
+        </a>
       </div>
       {failed && <ErrorText>{t('app.saveError')}</ErrorText>}
       {creating && (
@@ -84,7 +95,12 @@ const Week = ({ view }: { view: PlanView }) => {
     <>
       <header className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">{plan.name}</h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="text-3xl font-bold">{plan.name}</h1>
+            <a href="#/settings" className={`${buttonClass('quiet')} -mr-2 shrink-0`}>
+              {t('settings.title')}
+            </a>
+          </div>
           <p className="mt-1 text-muted">{t('plan.shopping', { date: formatDay(plan.shoppingDate) })}</p>
           <div className="-ml-2 flex flex-wrap gap-x-3">
             <Button

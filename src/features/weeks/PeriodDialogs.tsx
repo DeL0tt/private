@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import { createPlan, updatePlan, type NewPlan } from '../../data/actions'
+import { useState, type ReactNode } from 'react'
+import { activeProfile, createPlan, updatePlan, type NewPlan } from '../../data/actions'
 import { addDays, localIsoDate } from '../../domain/dates'
 import { changePeriod, checkPeriod, lostByPeriod } from '../../domain/planEdit'
-import { MEALS, type Plan, type SlotRef } from '../../domain/types'
+import { MEALS, type Cents, type Plan, type SlotRef } from '../../domain/types'
 import { t, tn } from '../../i18n'
-import { Button, Check, Dialog, ErrorText, SelectField, Stepper, TextField } from '../../ui/controls'
+import { Button, Check, Dialog, ErrorText, SelectField, TextField } from '../../ui/controls'
 import { moneyInput, nextMonday, parseMoney } from '../../ui/format'
 import { go } from '../../ui/router'
 import { storage, useSave, useWatch } from '../../ui/storage'
@@ -35,19 +35,24 @@ const SlotField = ({ label, value, onValue }: { label: string; value: SlotRef; o
   </fieldset>
 )
 
-const PeriodForm = ({
+export const PeriodForm = ({
   initial,
   plan,
   submit,
   failed,
   children,
+  hideName = false,
+  secondary,
   onSubmit,
 }: {
   initial: NewPlan
   plan?: Plan
   submit: string
   failed: boolean
-  children?: React.ReactNode
+  children?: ReactNode
+  hideName?: boolean
+  /** Weitere Schaltfläche neben dem Speichern. */
+  secondary?: ReactNode
   onSubmit: (values: NewPlan) => void
 }) => {
   const [values, setValues] = useState(initial)
@@ -72,14 +77,16 @@ const PeriodForm = ({
         else onSubmit({ ...values, name: values.name.trim(), budget: cents })
       }}
     >
-      <TextField
-        label={t('period.name')}
-        value={values.name}
-        maxLength={60}
-        onText={(name) => {
-          set({ name })
-        }}
-      />
+      {!hideName && (
+        <TextField
+          label={t('period.name')}
+          value={values.name}
+          maxLength={60}
+          onText={(name) => {
+            set({ name })
+          }}
+        />
+      )}
       <SlotField
         label={t('period.start')}
         value={values.start}
@@ -125,9 +132,12 @@ const PeriodForm = ({
       {lost > 0 && <p className="font-medium text-warn">{tn('period.lost', lost)}</p>}
       {error && <ErrorText>{error}</ErrorText>}
       {failed && <ErrorText>{t('app.saveError')}</ErrorText>}
-      <Button type="submit" look="primary">
-        {submit}
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" look="primary">
+          {submit}
+        </Button>
+        {secondary}
+      </div>
     </form>
   )
 }
@@ -157,42 +167,40 @@ export const EditPeriodDialog = ({ plan, onClose }: { plan: Plan; onClose: () =>
   )
 }
 
-const loadProfiles = () => storage.profiles.list()
+/** Vorschlag für die nächste Woche, Einkauf möglichst am Samstag davor. */
+export const defaultWeek = (budget: Cents): NewPlan => {
+  const today = localIsoDate(new Date())
+  const start = nextMonday(today)
+  const saturday = addDays(start, -2)
+  return {
+    name: t('period.defaultName'),
+    start: { date: start, meal: 'breakfast' },
+    end: { date: addDays(start, 6), meal: 'dinner' },
+    meals: [...MEALS],
+    shoppingDate: saturday < today ? start : saturday,
+    budget,
+  }
+}
+
+const loadProfile = () => activeProfile(storage)
 
 export const NewWeekDialog = ({ onClose }: { onClose: () => void }) => {
-  const profiles = useWatch(loadProfiles)
-  const [persons, setPersons] = useState(1)
+  const profile = useWatch(loadProfile)
   const { failed, save } = useSave()
-  if (profiles.state !== 'ready') return null
-  const start = nextMonday(localIsoDate(new Date()))
+  if (profile.state !== 'ready' || !profile.data) return null
   return (
     <Dialog title={t('period.newTitle')} onClose={onClose}>
       <PeriodForm
-        initial={{
-          name: t('period.defaultName'),
-          start: { date: start, meal: 'breakfast' },
-          end: { date: addDays(start, 6), meal: 'dinner' },
-          meals: [...MEALS],
-          shoppingDate: addDays(start, -1),
-          budget: profiles.data[0]?.budget ?? 3500,
-        }}
+        initial={defaultWeek(profile.data.budget)}
         submit={t('period.create')}
         failed={failed}
         onSubmit={(values) => {
-          const first = {
-            name: t('period.defaultName'), persons, budget: values.budget, diet: 'all' as const,
-            allergies: [], dislikes: [], equipment: [], homeStoreId: null,
-          }
-          save(createPlan(storage, values, first), () => {
+          save(createPlan(storage, values), () => {
             onClose()
             go('/plan')
           })
         }}
-      >
-        {profiles.data.length === 0 && (
-          <Stepper label={t('period.persons')} value={persons} onValue={setPersons} />
-        )}
-      </PeriodForm>
+      />
     </Dialog>
   )
 }

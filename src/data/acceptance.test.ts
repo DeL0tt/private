@@ -82,7 +82,7 @@ describe('Beispielwoche', () => {
 
 describe('Zweites Profil: 2 Personen, 60 €, Montag bis Sonntag, vegetarisch', () => {
   const profile: Profile = {
-    id: 'wg', name: 'WG', persons: 2, budget: 6000, diet: 'vegetarian', allergies: [], dislikes: ['Gurke'], equipment: [], homeStoreId: null,
+    id: 'wg', name: 'WG', persons: 2, budget: 6000, diet: 'vegetarian', allergies: [], dislikes: ['Gurke'], equipment: ['stove'], homeStoreId: null,
   }
   const start = { date: '2027-01-11', meal: 'breakfast' } as const
   const end = { date: '2027-01-17', meal: 'dinner' } as const

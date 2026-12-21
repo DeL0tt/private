@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { activePlan } from '../../data/actions'
+import { activeProfile } from '../../data/actions'
 import { byId } from '../../domain/demand'
 import type { Ingredient } from '../../domain/types'
 import { t } from '../../i18n'
@@ -10,7 +10,7 @@ import { loadIngredients, storage, useSave, useWatch } from '../../ui/storage'
 
 const load = async () => {
   const ingredients = await loadIngredients()
-  const profileId = (await activePlan(storage))?.profileId ?? (await storage.profiles.list())[0]?.id
+  const profileId = (await activeProfile(storage))?.id
   const known = byId(ingredients)
   const items = (profileId ? await storage.stock.listByProfile(profileId) : [])
     .flatMap(({ ingredientId, amount }) => {

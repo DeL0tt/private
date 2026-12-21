@@ -119,6 +119,38 @@ export const Check = ({
   </label>
 )
 
+export const CheckGroup = <T extends string>({
+  label,
+  hint,
+  options,
+  values,
+  onValues,
+}: {
+  label: string
+  hint?: string
+  options: readonly { value: T; label: string }[]
+  values: readonly T[]
+  onValues: (values: T[]) => void
+}) => (
+  <fieldset>
+    <legend className="font-medium">{label}</legend>
+    {hint && <p className="text-sm text-muted">{hint}</p>}
+    <div className="grid grid-cols-2 gap-x-4">
+      {options.map((o) => (
+        <Check
+          key={o.value}
+          checked={values.includes(o.value)}
+          onChecked={(on) => {
+            onValues(options.map((x) => x.value).filter((v) => (v === o.value ? on : values.includes(v))))
+          }}
+        >
+          {o.label}
+        </Check>
+      ))}
+    </div>
+  </fieldset>
+)
+
 export const Stepper = ({
   label,
   value,

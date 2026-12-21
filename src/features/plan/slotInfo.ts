@@ -28,7 +28,7 @@ export const slotInfo = ({ plan, recipes, ingredients, issues }: PlanView, slot:
         ? i.where === key || i.where === batchId
         : 'slot' in i
           ? i.slot === key
-          : i.kind === 'missingRecipe' && i.batchId === batchId,
+          : (i.kind === 'missingRecipe' || i.kind === 'equipment') && i.batchId === batchId,
   )
   const texts = own.map((i) => planIssueText(i, ingredients))
   const allergy = mentionsAllergy(own)

@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { ensureStarter } from './data/seed'
 import { IngredientPage, IngredientsPage } from './features/ingredients/Ingredients'
 import { ListPage } from './features/list/ListPage'
 import { PlanPage } from './features/plan/PlanPage'
 import { RecipeEditPage, RecipePage, RecipesPage } from './features/recipes/Recipes'
+import { SettingsPage } from './features/settings/SettingsPage'
+import { SetupPage } from './features/setup/SetupPage'
 import { StockPage } from './features/stock/StockPage'
 import { StoresPage } from './features/stores/StoresPage'
 import { WeeksPage } from './features/weeks/WeeksPage'
@@ -12,6 +14,10 @@ import { builtInIngredients, builtInRecipes } from './seed'
 import { ErrorText } from './ui/controls'
 import { usePath } from './ui/router'
 import { storage, useSave } from './ui/storage'
+import { UpdateNotice } from './ui/UpdateNotice'
+
+// Die Dateiprüfung ist groß und wird selten gebraucht.
+const ImportPage = lazy(async () => ({ default: (await import('./features/transfer/ImportPage')).ImportPage }))
 
 const SECTIONS = ['plan', 'list', 'stock', 'recipes', 'ingredients'] as const
 
@@ -19,6 +25,15 @@ const Page = ({ path: [section, id, action] }: { path: string[] }) => {
   if (section === 'list') return <ListPage />
   if (section === 'stock') return <StockPage />
   if (section === 'stores') return <StoresPage />
+  if (section === 'setup') return <SetupPage />
+  if (section === 'settings') return <SettingsPage />
+  if (section === 'import') {
+    return (
+      <Suspense fallback={<p role="status">{t('app.loading')}</p>}>
+        <ImportPage />
+      </Suspense>
+    )
+  }
   if (section === 'weeks') return <WeeksPage />
   if (section === 'ingredients') return id ? <IngredientPage key={id} id={id} /> : <IngredientsPage />
   if (section === 'recipes') {
@@ -51,6 +66,7 @@ export const App = () => {
   return (
     <div className="mx-auto max-w-6xl md:flex md:flex-col-reverse md:justify-end">
       <main ref={main} tabIndex={-1} className="px-4 pt-5 pb-28 md:px-8 md:pb-16">
+        <UpdateNotice />
         {failed && <ErrorText>{t('app.error')}</ErrorText>}
         <Page path={path} />
       </main>

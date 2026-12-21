@@ -30,6 +30,7 @@ export interface ProfileScoped<T, K = string> extends Repository<T, K> {
 /** Preise bilden einen Verlauf: hinzufügen ja, überschreiben nein. */
 export interface PriceHistory {
   add(price: OwnPrice): Promise<void>
+  list(): Promise<OwnPrice[]>
   listByStore(storeId: string): Promise<OwnPrice[]>
   listByIngredient(ingredientId: string): Promise<OwnPrice[]>
   remove(id: string): Promise<void>

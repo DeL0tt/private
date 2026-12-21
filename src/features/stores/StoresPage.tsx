@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { forgetReceipts, newId, removeStore, saveStore } from '../../data/actions'
+import { activeProfile, forgetReceipts, removeStore, saveStore } from '../../data/actions'
 import { learnedFactor } from '../../domain/learning'
-import type { Chain } from '../../domain/types'
 import { t } from '../../i18n'
-import { builtInChains } from '../../seed'
-import { Button, buttonClass, Dialog, ErrorText, Ready, SelectField, TextField } from '../../ui/controls'
+import { Button, buttonClass, Dialog, ErrorText, Ready } from '../../ui/controls'
 import { storage, useSave, useWatch } from '../../ui/storage'
 import { learnedText } from './learnedText'
+import { fromStoreDraft, storeDraft, StoreFields } from './StoreFields'
 import { loadStores, type StoreEntry } from './storeLabel'
 
 const load = async () => ({
@@ -16,8 +15,7 @@ const load = async () => ({
       learned: learnedText(learnedFactor(await storage.receipts.listByStore(entry.store.id))),
     })),
   ),
-  /** Bis zur Einrichtung in Etappe 5 gibt es genau ein aktives Profil. */
-  profile: (await storage.profiles.list())[0],
+  profile: await activeProfile(storage),
 })
 
 type Open = { kind: 'edit'; entry: StoreEntry | null } | { kind: 'delete' | 'forget'; entry: StoreEntry }
@@ -128,20 +126,10 @@ export const StoresPage = () => {
   )
 }
 
-const OTHER = 'other'
-const CHAIN_OPTIONS = [
-  ...builtInChains.map((c) => ({ value: c.id, label: c.name })),
-  { value: OTHER, label: t('stores.otherChain') },
-]
-
 const StoreDialog = ({ entry, onClose }: { entry: StoreEntry | null; onClose: () => void }) => {
-  const known = !entry || builtInChains.some((c) => c.id === entry.store.chainId)
-  const [chainId, setChainId] = useState(entry ? (known ? entry.store.chainId : OTHER) : (builtInChains[0]?.id ?? OTHER))
-  const [chainName, setChainName] = useState(known ? '' : (entry?.chain?.name ?? ''))
-  const [branch, setBranch] = useState(entry?.store.name ?? '')
+  const [draft, setDraft] = useState(() => storeDraft(entry))
   const [error, setError] = useState<string | null>(null)
   const { failed, save } = useSave()
-  const isOther = chainId === OTHER
   return (
     <Dialog title={entry?.label ?? t('stores.new')} onClose={onClose}>
       <form
@@ -149,30 +137,12 @@ const StoreDialog = ({ entry, onClose }: { entry: StoreEntry | null; onClose: ()
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault()
-          if (isOther && !chainName.trim()) setError(t('error.chainName'))
-          else if (!isOther && !branch.trim()) setError(t('error.branch'))
-          else {
-            const own: Chain | null = isOther
-              ? {
-                  id: known || !entry ? newId() : entry.store.chainId,
-                  name: chainName.trim(),
-                }
-              : null
-            const store = { id: entry?.store.id ?? newId(), chainId: own?.id ?? chainId, name: branch.trim() }
-            save(saveStore(storage, store, own), onClose)
-          }
+          const result = fromStoreDraft(draft, entry)
+          if ('error' in result) setError(result.error)
+          else save(saveStore(storage, result.store, result.ownChain), onClose)
         }}
       >
-        <SelectField label={t('stores.chain')} value={chainId} options={CHAIN_OPTIONS} onValue={setChainId} />
-        {isOther && (
-          <TextField label={t('stores.chainName')} value={chainName} maxLength={60} onText={setChainName} />
-        )}
-        <TextField
-          label={t(isOther ? 'stores.branchOptional' : 'stores.branch')}
-          value={branch}
-          maxLength={60}
-          onText={setBranch}
-        />
+        <StoreFields draft={draft} onDraft={setDraft} />
         {error && <ErrorText>{error}</ErrorText>}
         {failed && <ErrorText>{t('app.saveError')}</ErrorText>}
         <Button type="submit" look="primary">

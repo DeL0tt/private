@@ -4,8 +4,8 @@ import { byId } from './demand'
 import { ingredient } from './fixtures'
 import type { Plan, SlotEntry } from './types'
 
-const profile = { dislikes: [], allergies: [], diet: 'all' } as const
-const none = { ...profile, dislikes: [], allergies: [] }
+const profile = { dislikes: [], allergies: [], diet: 'all', equipment: [] } as const
+const none = { ...profile, dislikes: [], allergies: [], equipment: [] }
 
 describe('matchesDislike', () => {
   it.each([

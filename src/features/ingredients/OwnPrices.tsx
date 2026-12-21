@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { activePlan, addOwnPrice } from '../../data/actions'
+import { activePlan, activeProfile, addOwnPrice } from '../../data/actions'
 import { newestPrice } from '../../domain/prices'
 import type { Ingredient, OwnPrice } from '../../domain/types'
 import { t } from '../../i18n'
@@ -10,7 +10,7 @@ import { loadStores, type StoreEntry } from '../stores/storeLabel'
 
 const load = async (ingredientId: string) => {
   const plan = await activePlan(storage)
-  const profile = plan ? await storage.profiles.get(plan.profileId) : (await storage.profiles.list())[0]
+  const profile = await activeProfile(storage)
   return {
     stores: await loadStores(),
     prices: (await storage.prices.listByIngredient(ingredientId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),

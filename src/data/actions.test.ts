@@ -1,10 +1,11 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { cookInSlot, swapInWeek } from '../domain/planEdit'
+import type { Profile } from '../domain/types'
 import { suggestSwaps } from '../domain/suggest'
 import { builtInIngredients, builtInRecipes, demo, swapOptions } from '../seed'
 import {
-  activePlan, completeShopping, createPlan, forgetReceipts, removeStore, reopenShopping, saveReceipt, saveStore, updateList, ingredientUsedIn, newId, removeIngredient, removeRecipe, saveCopy, swapEverywhere, updatePlan,
+  activePlan, completeShopping, createPlan, forgetReceipts, removeProfile, removeStore, reopenShopping, saveReceipt, saveStore, updateList, ingredientUsedIn, newId, removeIngredient, removeRecipe, saveCopy, setUp, openProfile, activeProfile, swapEverywhere, updatePlan,
 } from './actions'
 import { createDexieStorage } from './dexieStorage'
 import { loadPlan } from './loadPlan'
@@ -17,7 +18,11 @@ beforeEach(() => {
   storage = createDexieStorage(`actions-${newId()}`)
 })
 const total = async (id: string) => (await loadPlan(storage, id))?.list.totals.total
-const household = { name: 'Haushalt', persons: 2, budget: 5000, diet: 'all', allergies: [], dislikes: [], equipment: [], homeStoreId: null } as const
+const household = (over: Partial<Profile> = {}): Profile => ({
+  id: 'haushalt', name: 'Haushalt', persons: 2, budget: 5000, diet: 'all', allergies: [], dislikes: [], equipment: ['stove'], homeStoreId: null, ...over,
+})
+const { start, end, meals, shoppingDate } = demo.plan
+const values = { name: 'Meine', start, end, meals, shoppingDate, budget: 5000 }
 
 describe('Wochen', () => {
   it('kopiert die Beispielwoche mit gleichen Kosten, auch über eine Vorlage', async () => {
@@ -33,10 +38,8 @@ describe('Wochen', () => {
   })
   it('legt ohne Beispielwoche eine eigene Woche samt Profil an', async () => {
     await ensureStarter(storage, starter)
-    const { start, end, meals, shoppingDate } = demo.plan
-    const values = { name: 'Meine', start, end, meals, shoppingDate, budget: 5000 }
-    await createPlan(storage, values, { ...household, allergies: [], dislikes: [], equipment: [] })
-    await createPlan(storage, values, { ...household, allergies: [], dislikes: [], equipment: [] })
+    await setUp(storage, { profile: household(), plan: values, newStore: null })
+    await createPlan(storage, values)
     expect(await storage.profiles.list()).toHaveLength(1)
     expect(await activePlan(storage)).toMatchObject({ name: 'Meine', slots: {}, budget: 5000 })
   })
@@ -174,5 +177,46 @@ describe('Tauschvorschläge', () => {
     expect(swaps.map((s) => s.to)).not.toContain('tofu')
     expect(swaps.map((s) => s.to)).not.toContain('rote-linsen')
     expect(swaps.map((s) => s.from)).not.toContain('paprika')
+  })
+})
+
+describe('Haushalte', () => {
+  const store = { store: { id: 'm', chainId: 'penny', name: 'Bahnhof' }, ownChain: null }
+  beforeEach(() => seedDemo(storage, demo))
+
+  it('trennt nach der Beispielwoche die eigenen Einstellungen', async () => {
+    await setUp(storage, { profile: household(), plan: values, newStore: store })
+    expect(await activeProfile(storage)).toMatchObject({ id: 'haushalt', homeStoreId: 'm', dislikes: [] })
+    expect(await activePlan(storage)).toMatchObject({ profileId: 'haushalt', storeId: 'm' })
+    expect(await storage.profiles.get('demo-profile')).toEqual(demo.profile)
+    await openProfile(storage, 'demo-profile')
+    expect((await activePlan(storage))?.id).toBe('demo-plan')
+  })
+  it('löscht nur die Daten des einen Haushalts', async () => {
+    await setUp(storage, { profile: household(), plan: values, newStore: null })
+    await storage.stock.replace('haushalt', new Map([['reis', 100]]))
+    await storage.stock.replace('demo-profile', new Map([['reis', 200]]))
+    await removeProfile(storage, 'haushalt')
+    expect(await storage.stock.list()).toMatchObject([{ profileId: 'demo-profile' }])
+    expect((await activePlan(storage))?.id).toBe('demo-plan')
+    await removeProfile(storage, 'demo-profile')
+    expect(await activePlan(storage)).toBeNull()
+  })
+  it('weist auf fehlende Geräte hin', async () => {
+    await storage.profiles.put({ ...demo.profile, equipment: ['oven'] })
+    const found = (await loadPlan(storage, 'demo-plan'))?.issues.filter((i) => i.kind === 'equipment')
+    expect(found).toEqual([
+      { kind: 'equipment', batchId: 'curry', equipment: 'stove' },
+      { kind: 'equipment', batchId: 'reispfanne', equipment: 'stove' },
+    ])
+  })
+  it('ergänzt Geräte bei Rezepten älterer Fassungen und holt Gelöschtes nicht zurück', async () => {
+    const { needs, ...old } = builtInRecipes.find((r) => r.id === 'reispfanne') ?? { needs: [] }
+    await storage.recipes.put(old as (typeof builtInRecipes)[number])
+    await storage.recipes.remove('linsen-dal')
+    await storage.settings.put({ id: 'recipes', value: '1' })
+    await ensureStarter(storage, starter)
+    expect((await storage.recipes.get('reispfanne'))?.needs).toEqual(needs)
+    expect(await storage.recipes.get('linsen-dal')).toBeUndefined()
   })
 })

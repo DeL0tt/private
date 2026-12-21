@@ -1,5 +1,6 @@
 import type { Ingredient, Recipe } from '../domain/types'
 import type { DemoData } from '../seed'
+import { openPlan } from './actions'
 import type { Storage } from './repository'
 
 const addMissing = async <T extends { id: string }>(
@@ -10,7 +11,7 @@ const addMissing = async <T extends { id: string }>(
 }
 
 /** Bei neuen mitgelieferten Einträgen erhöhen. Gelöschte kommen sonst nicht zurück. */
-const VERSIONS = { ingredients: '1', recipes: '1' }
+const VERSIONS = { ingredients: '1', recipes: '2' }
 
 /** Legt mitgelieferte Zutaten und Rezepte einmalig an, ohne vorhandene zu ersetzen. */
 export const ensureStarter = (
@@ -25,11 +26,13 @@ export const ensureStarter = (
       await done('ingredients')
     }
     if (!(await isDone('recipes'))) {
-      await addMissing(storage.recipes, starter.recipes)
-      // Frühere Fassungen kannten die Beispielrezepte noch ohne Zubereitung.
-      for (const { id, steps } of starter.recipes) {
+      // Ab Version 1 waren alle Rezepte schon einmal da, Gelöschtes bleibt gelöscht.
+      if (!(await storage.settings.get('recipes'))) await addMissing(storage.recipes, starter.recipes)
+      // Frühere Fassungen kannten die Rezepte noch ohne Zubereitung oder ohne Geräte.
+      for (const { id, steps, needs } of starter.recipes) {
         const saved = await storage.recipes.get(id)
-        if (saved?.steps.length === 0) await storage.recipes.put({ ...saved, steps })
+        if (!saved) continue
+        await storage.recipes.put({ ...saved, steps: saved.steps.length === 0 ? steps : saved.steps, needs: saved.needs ?? needs ?? [] })
       }
       await done('recipes')
     }
@@ -43,5 +46,5 @@ export const seedDemo = (storage: Storage, demo: DemoData): Promise<void> =>
     await addMissing(storage.recipes, demo.recipes)
     await addMissing(storage.profiles, [demo.profile])
     await addMissing(storage.plans, [demo.plan])
-    await storage.settings.put({ id: 'activePlan', value: demo.plan.id })
+    await openPlan(storage, demo.plan.id)
   })

@@ -19,5 +19,5 @@ export const builtInChains: Chain[] = chainsJson
 export const builtInIngredients = ingredientsJson as Ingredient[]
 /** Sinnvolle Tauschpaare. Ob einer spart, rechnet `domain/suggest.ts` je Woche aus. */
 export const swapOptions: Swap[] = swapsJson
-export const builtInRecipes: Recipe[] = recipesJson
+export const builtInRecipes = recipesJson as Recipe[]
 export const demo = { ...demoJson, ingredients: builtInIngredients, recipes: builtInRecipes } as DemoData

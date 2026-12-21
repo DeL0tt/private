@@ -41,8 +41,13 @@ export const ALLERGENS = [
 ] as const
 export type Allergen = (typeof ALLERGENS)[number]
 
-export type Diet = 'all' | 'pescetarian' | 'vegetarian' | 'vegan'
-export type Origin = 'plant' | 'animalProduct' | 'fish' | 'meat'
+export const DIETS = ['all', 'pescetarian', 'vegetarian', 'vegan'] as const
+export type Diet = (typeof DIETS)[number]
+export const ORIGINS = ['plant', 'animalProduct', 'fish', 'meat'] as const
+export type Origin = (typeof ORIGINS)[number]
+
+export const EQUIPMENT = ['stove', 'oven', 'microwave', 'blender'] as const
+export type Equipment = (typeof EQUIPMENT)[number]
 
 export interface Ingredient {
   id: string
@@ -74,6 +79,8 @@ export interface Recipe {
   portions: number
   items: RecipeItem[]
   steps: string[]
+  /** Nötige Geräte. Fehlt das Feld, ist nichts eingetragen. */
+  needs?: Equipment[]
 }
 
 export interface SlotRef {
@@ -128,7 +135,7 @@ export interface Profile {
   diet: Diet
   allergies: Allergen[]
   dislikes: string[]
-  equipment: string[]
+  equipment: Equipment[]
   homeStoreId: string | null
 }
 

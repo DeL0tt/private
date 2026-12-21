@@ -1,15 +1,16 @@
 import { Dexie, liveQuery, type EntityTable, type IndexableType, type Table } from 'dexie'
-import type {
-  Chain,
-  Ingredient,
-  ListState,
-  OwnPrice,
-  Plan,
-  Profile,
-  Receipt,
-  Recipe,
-  StockItem,
-  Store,
+import {
+  EQUIPMENT,
+  type Chain,
+  type Ingredient,
+  type ListState,
+  type OwnPrice,
+  type Plan,
+  type Profile,
+  type Receipt,
+  type Recipe,
+  type StockItem,
+  type Store,
 } from '../domain/types'
 import type { ProfileScoped, Repository, Setting, Storage } from './repository'
 
@@ -50,6 +51,15 @@ class PlannerDb extends Dexie {
       prices: 'id, storeId, ingredientId',
       receipts: 'planId, storeId',
     })
+    // Vorher fragte die App nicht nach Geräten, leer hieß also "unbekannt".
+    this.version(4).upgrade((tx) =>
+      tx
+        .table<Profile>('profiles')
+        .toCollection()
+        .modify((p) => {
+          p.equipment = [...EQUIPMENT]
+        }),
+    )
   }
 }
 
@@ -82,6 +92,7 @@ export const createDexieStorage = (name = 'wochenplaner'): Storage => {
     stores: repository(db.stores),
     prices: {
       add: async (price) => void (await db.prices.add(price)),
+      list: async () => db.prices.toArray(),
       listByStore: async (storeId) => db.prices.where('storeId').equals(storeId).toArray(),
       listByIngredient: async (id) => db.prices.where('ingredientId').equals(id).toArray(),
       remove: async (id) => db.prices.delete(id),

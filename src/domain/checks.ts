@@ -4,6 +4,7 @@ import type {
   Allergen,
   CookBatch,
   Diet,
+  Equipment,
   Ingredient,
   Origin,
   Plan,
@@ -29,6 +30,7 @@ export type PlanIssue =
   | { kind: 'tooManyPortions'; batchId: string; cooked: number; assigned: number }
   | { kind: 'missingBatch'; slot: SlotKey; batchId: string }
   | { kind: 'missingRecipe'; batchId: string; recipeId: string }
+  | { kind: 'equipment'; batchId: string; equipment: Equipment }
 
 const ALLOWED: Record<Diet, readonly Origin[]> = {
   all: ['plant', 'animalProduct', 'fish', 'meat'],
@@ -79,9 +81,13 @@ export const checkItems = (
   return issues
 }
 
+/** Geräte, die ein Rezept braucht und die in der Küche fehlen. */
+export const missingEquipment = (recipe: Recipe, profile: Pick<Profile, 'equipment'>): Equipment[] =>
+  (recipe.needs ?? []).filter((e) => !profile.equipment.includes(e))
+
 export const checkPlan = (
   plan: Plan,
-  profile: Pick<Profile, 'dislikes' | 'allergies' | 'diet'>,
+  profile: Pick<Profile, 'dislikes' | 'allergies' | 'diet' | 'equipment'>,
   recipes: ById<Recipe>,
   ingredients: ById<Ingredient>,
 ): PlanIssue[] => {
@@ -113,8 +119,12 @@ export const checkPlan = (
 
   for (const batch of plan.batches) {
     const recipe = recipes.get(batch.recipeId)
-    if (recipe) addFood(batch.id, batchItems(batch, recipe))
-    else issues.push({ kind: 'missingRecipe', batchId: batch.id, recipeId: batch.recipeId })
+    if (recipe) {
+      addFood(batch.id, batchItems(batch, recipe))
+      for (const equipment of missingEquipment(recipe, profile)) {
+        issues.push({ kind: 'equipment', batchId: batch.id, equipment })
+      }
+    } else issues.push({ kind: 'missingRecipe', batchId: batch.id, recipeId: batch.recipeId })
     const portions = assigned.get(batch.id) ?? 0
     if (portions > batch.portions) {
       issues.push({ kind: 'tooManyPortions', batchId: batch.id, cooked: batch.portions, assigned: portions })

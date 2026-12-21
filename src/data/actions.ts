@@ -17,33 +17,74 @@ export const updatePlan = (storage: Storage, planId: string, change: (plan: Plan
     if (plan) await storage.plans.put(change(plan))
   })
 
+/** Öffnet eine Woche und wechselt dabei zu ihrem Haushalt. */
 export const openPlan = (storage: Storage, planId: string): Promise<void> =>
-  storage.settings.put({ id: 'activePlan', value: planId })
+  storage.atomic(async () => {
+    const plan = await storage.plans.get(planId)
+    if (!plan) return
+    await storage.settings.put({ id: 'activePlan', value: planId })
+    await openProfile(storage, plan.profileId)
+  })
 
+export const openProfile = (storage: Storage, profileId: string): Promise<void> =>
+  storage.settings.put({ id: 'activeProfile', value: profileId })
+
+export const activeProfile = async (storage: Storage): Promise<Profile | null> => {
+  const profiles = await storage.profiles.list()
+  const id = (await storage.settings.get('activeProfile'))?.value
+  const byProfile = profiles.find((p) => p.id === id)
+  if (byProfile) return byProfile
+  // Vor Etappe 5 war nur die offene Woche gemerkt.
+  const planId = (await storage.settings.get('activePlan'))?.value
+  const plan = planId === undefined ? undefined : await storage.plans.get(planId)
+  return profiles.find((p) => p.id === plan?.profileId) ?? profiles[0] ?? null
+}
+
+/** Die offene Woche des aktiven Haushalts, sonst seine neueste. */
 export const activePlan = async (storage: Storage): Promise<Plan | null> => {
+  const profile = await activeProfile(storage)
+  if (!profile) return null
   const id = (await storage.settings.get('activePlan'))?.value
-  const plan = id === undefined ? undefined : await storage.plans.get(id)
-  if (plan && !plan.isTemplate) return plan
-  return (await storage.plans.list()).find((p) => !p.isTemplate) ?? null
+  const weeks = (await storage.plans.listByProfile(profile.id)).filter((p) => !p.isTemplate)
+  weeks.sort((a, b) => b.start.date.localeCompare(a.start.date))
+  return weeks.find((p) => p.id === id) ?? weeks[0] ?? null
 }
 
 export type NewPlan = Pick<Plan, 'name' | 'start' | 'end' | 'meals' | 'shoppingDate' | 'budget'>
 
-/** Legt eine leere Woche an und öffnet sie. Ohne Profil entsteht dabei das erste. */
-export const createPlan = (storage: Storage, values: NewPlan, firstProfile: Omit<Profile, 'id'>): Promise<void> =>
+/** Legt für den aktiven Haushalt eine leere Woche an und öffnet sie. */
+export const createPlan = (storage: Storage, values: NewPlan): Promise<void> =>
   storage.atomic(async () => {
-    const current = await activePlan(storage)
-    let profileId = current?.profileId ?? (await storage.profiles.list())[0]?.id
-    if (profileId === undefined) {
-      profileId = newId()
-      await storage.profiles.put({ ...firstProfile, id: profileId })
-    }
-    const profile = await storage.profiles.get(profileId)
+    const profile = await activeProfile(storage)
+    if (!profile) throw new Error('Kein Haushalt angelegt')
     const id = newId()
     await storage.plans.put({
-      ...values, id, profileId, storeId: profile?.homeStoreId ?? null, batches: [], slots: {}, snacks: [], isTemplate: false,
+      ...values, id, profileId: profile.id, storeId: profile.homeStoreId, batches: [], slots: {}, snacks: [], isTemplate: false,
     })
     await openPlan(storage, id)
+  })
+
+/** Schließt die Einrichtung ab: Haushalt, auf Wunsch ein neuer Markt, erste Woche. */
+export const setUp = (
+  storage: Storage,
+  { profile, plan, newStore }: { profile: Profile; plan: NewPlan; newStore: { store: Store; ownChain: Chain | null } | null },
+): Promise<void> =>
+  storage.atomic(async () => {
+    if (newStore) await saveStore(storage, newStore.store, newStore.ownChain)
+    await storage.profiles.put(newStore ? { ...profile, homeStoreId: newStore.store.id } : profile)
+    await openProfile(storage, profile.id)
+    await createPlan(storage, plan)
+  })
+
+/** Löscht einen Haushalt samt Wochen, Listen und Vorrat. Gelerntes über Märkte bleibt. */
+export const removeProfile = (storage: Storage, id: string): Promise<void> =>
+  storage.atomic(async () => {
+    for (const plan of await storage.plans.listByProfile(id)) {
+      await storage.listStates.remove(plan.id)
+      await storage.plans.remove(plan.id)
+    }
+    await storage.stock.replace(id, new Map())
+    await storage.profiles.remove(id)
   })
 
 export const saveCopy = (

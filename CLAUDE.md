@@ -9,13 +9,16 @@ Web-App: Mahlzeiten planen, Einkaufsliste mit Budget daraus ableiten. Daten lieg
 - `npm run dev`: Entwicklungsserver
 - `npm test`: Vitest, einzelne Datei mit `npx vitest run <Pfad>`
 - `npm run lint`, `npm run build` (prüft auch die Typen)
+- `npm run test:e2e`: Playwright gegen den gebauten Stand, auf neuen Geräten vorher `npx playwright install chromium`. Vite erlaubt nur einen Vorschauserver gleichzeitig.
 
-Nach jeder Etappe laufen Tests, Lint und Build fehlerfrei, danach folgt ein Commit.
+Nach jeder Etappe laufen Tests, Browsertests, Lint und Build fehlerfrei, danach folgt ein Commit.
 
 ## Architektur
 
 - `src/domain/`: reine Rechenlogik und Typen. Kein React, keine Datenbank, kein Netz (ESLint erzwingt das).
 - `src/data/`: `repository.ts` definiert die Schnittstellen, `dexieStorage.ts` setzt sie um. Nur hier wird Dexie importiert. `loadPlan.ts` verbindet Daten und Rechenlogik.
+- Neue Felder oder Tabellen brauchen eine neue Version in `dexieStorage.ts`, das passende Schema in `transferSchema.ts` und einen Platz in `exportData.ts`. Ändert sich der Dateiaufbau, steigt `FILE_VERSION`, ältere Dateien müssen lesbar bleiben.
+- `importData.ts` läuft nur auf der Importseite und wird nachgeladen, weil Zod groß ist. Nirgends sonst importieren.
 - `src/seed/`: Ketten, Zutaten mit Schätzpreisen, Rezepte und Beispielwoche als JSON. Neue Einträge erreichen bestehende Nutzer erst mit höherer Version in `data/seed.ts`.
 - `src/features/`: Ansichten. `src/ui/`: Formatierung, Stile, Datenzugriff für React.
 - Seiten laufen über Adressen hinter `#` (`ui/router.ts`). Daten liest `useWatch`, Änderungen gehen über `data/actions.ts`.
@@ -40,6 +43,9 @@ Nach jeder Etappe laufen Tests, Lint und Build fehlerfrei, danach folgt ein Comm
 - Eigene Preise werden anteilig umgerechnet, wenn sich die Packungsgröße der Zutat ändert. Ohne Preis bleibt `null` und wird gezählt, nie 0.
 - Eigene Preise werden nur ergänzt, nie überschrieben. Einträge lassen sich löschen.
 - `allergens: null` heißt "nicht eingetragen" und erzeugt bei Allergien einen Hinweis. Mitgelieferte Mischprodukte bleiben deshalb eher `null`, als unvollständige Angaben zu machen.
+- Welcher Haushalt (Profil) gilt, sagt nur `activeProfile`, welche Woche nur `activePlan`.
+- Importieren überschreibt nichts ungefragt und löscht nie. Woche mit Liste und Haushalt mit Vorrat wandern immer zusammen. Geteilte Dateien enthalten keine Angaben zu Haushalt, Allergien, Vorrat oder Markt.
+- `Recipe.needs` nennt nötige Geräte, der Plan weist auf fehlende hin.
 - Plan, Liste und Vorrat gehören zu einem Profil. Rezepte, Zutaten, Märkte und Preise teilen sich alle.
 
 ## Gestaltung
@@ -51,10 +57,9 @@ Emaille-Geschirr: kühles Weiß, kobaltblauer Rand, der Budget-Ring ist ein Topf
 - Kein "Live-Preis", kein Scraping, kein Tracking, keine Logos.
 - Keine Kette ist im Code ein Sonderfall.
 - Version 1 ruft keine fremden Daten ab.
+- Eine neue Version der App lädt erst nach Tipp auf "Neu laden" (`ui/UpdateNotice.tsx`), nie von selbst beim Einkaufen.
 - Oberfläche zuerst fürs Handy, keine Emojis als Icons, keine Karten in Karten, Kontrast nach WCAG AA.
 
 ## Stand
 
-Etappe 4 von 6 fertig: Wochenplan, Rezepte, Zutaten, Vorlagen, Einkaufsliste, Vorrat, Märkte, Budget-Ring mit Tauschvorschlägen, eigene Preise, Lernen aus der Kassensumme.
-
-Offen für Etappe 5: Einrichtung, Export und Import, Offline-Betrieb (PWA), Playwright-Test. Etappe 6: Feinschliff, Barrierefreiheit, README.
+Etappe 5 von 6 fertig: alles aus dem Auftrag bis auf Feinschliff, Barrierefreiheit und README (Etappe 6).

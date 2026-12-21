@@ -1,6 +1,6 @@
 [
   {
-    "id": "skyr-haferflocken",
+    "id": "skyr-haferflocken", "needs": [],
     "name": "Skyr mit Haferflocken und Banane",
     "portions": 1,
     "items": [
@@ -15,7 +15,7 @@
     ]
   },
   {
-    "id": "haehnchencurry",
+    "id": "haehnchencurry", "needs": ["stove"],
     "name": "Hähnchencurry",
     "portions": 3,
     "items": [
@@ -36,7 +36,7 @@
     ]
   },
   {
-    "id": "reispfanne",
+    "id": "reispfanne", "needs": ["stove"],
     "name": "Reispfanne",
     "portions": 3,
     "items": [
@@ -58,7 +58,7 @@
     ]
   },
   {
-    "id": "brot-rohkost",
+    "id": "brot-rohkost", "needs": [],
     "name": "Vollkornbrot mit Rohkost",
     "portions": 1,
     "items": [
@@ -75,7 +75,7 @@
     ]
   },
   {
-    "id": "spaghetti-tomatensosse",
+    "id": "spaghetti-tomatensosse", "needs": ["stove"],
     "name": "Spaghetti mit Tomatensoße",
     "portions": 2,
     "items": [
@@ -94,7 +94,7 @@
     ]
   },
   {
-    "id": "linsen-dal",
+    "id": "linsen-dal", "needs": ["stove"],
     "name": "Rotes Linsen-Dal mit Reis",
     "portions": 3,
     "items": [
@@ -117,7 +117,7 @@
     ]
   },
   {
-    "id": "chili-sin-carne",
+    "id": "chili-sin-carne", "needs": ["stove"],
     "name": "Chili ohne Fleisch mit Reis",
     "portions": 3,
     "items": [
@@ -140,7 +140,7 @@
     ]
   },
   {
-    "id": "kartoffelpfanne-ei",
+    "id": "kartoffelpfanne-ei", "needs": ["stove"],
     "name": "Kartoffelpfanne mit Erbsen und Ei",
     "portions": 2,
     "items": [
@@ -159,7 +159,7 @@
     ]
   },
   {
-    "id": "ofenkartoffeln-quark",
+    "id": "ofenkartoffeln-quark", "needs": ["oven"],
     "name": "Ofenkartoffeln mit Gurkenquark",
     "portions": 2,
     "items": [
@@ -177,7 +177,7 @@
     ]
   },
   {
-    "id": "gemuese-couscous",
+    "id": "gemuese-couscous", "needs": ["stove"],
     "name": "Gemüse-Couscous mit Hirtenkäse",
     "portions": 2,
     "items": [
@@ -196,7 +196,7 @@
     ]
   },
   {
-    "id": "pfannkuchen-apfelmus",
+    "id": "pfannkuchen-apfelmus", "needs": ["stove"],
     "name": "Pfannkuchen mit Apfelmus",
     "portions": 2,
     "items": [
@@ -215,7 +215,7 @@
     ]
   },
   {
-    "id": "kartoffelsuppe",
+    "id": "kartoffelsuppe", "needs": ["stove"],
     "name": "Kartoffelsuppe mit Würstchen",
     "portions": 3,
     "items": [
@@ -237,7 +237,7 @@
     ]
   },
   {
-    "id": "thunfisch-nudeln",
+    "id": "thunfisch-nudeln", "needs": ["stove"],
     "name": "Nudeln mit Thunfisch und Mais",
     "portions": 2,
     "items": [
@@ -255,7 +255,7 @@
     ]
   },
   {
-    "id": "spinat-kartoffeln-ei",
+    "id": "spinat-kartoffeln-ei", "needs": ["stove"],
     "name": "Spinat mit Kartoffeln und Ei",
     "portions": 2,
     "items": [
