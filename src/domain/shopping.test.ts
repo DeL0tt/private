@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { compareStores } from './compare'
 import { applySwaps, byId, scaleItems } from './demand'
 import { ingredient, prices } from './fixtures'
 import { buildShoppingList, buyAll, isBought, mostExpensive, packsNeeded, stockAfter, undoStock, type ShoppingInput } from './shopping'
@@ -14,7 +13,6 @@ const build = (over: Partial<ShoppingInput> = {}) => {
     demand: new Map([['b', 600], ['a', 500]]),
     ingredients: byId(items),
     stock: new Map(),
-    products: new Map(),
     customItems: [],
     budget: 1000,
     prices: prices(),
@@ -52,10 +50,10 @@ describe('Mengen', () => {
 })
 
 describe('buildShoppingList', () => {
-  it('sortiert nach Abteilung und weist Schätzanteil und Rest aus', () => {
+  it('sortiert nach Abteilung und weist den Rest aus', () => {
     const list = build({ customItems: [{ id: '1', name: 'Seife', packs: 2, cents: 95, department: 'other' }] })
     expect(list.lines.map((l) => l.ingredient.id)).toEqual(['a', 'b'])
-    expect(list.totals).toEqual({ total: 890, estimated: 700, remaining: 110, unpriced: 0 })
+    expect(list.totals).toEqual({ total: 890, remaining: 110, unpriced: 0 })
     expect(mostExpensive(list, 1).map((l) => l.ingredient.id)).toEqual(['b'])
   })
   it('zählt Posten ohne Preis, statt sie als kostenlos zu führen', () => {
@@ -106,25 +104,5 @@ describe('Vorrat nach dem Einkauf', () => {
   it('lässt sich zurücknehmen und behält spätere Korrekturen', () => {
     const change = { stockBefore: { b: 100 }, stockAfter: { b: 500, d: 50 } }
     expect(Object.fromEntries(undoStock(new Map([['b', 450], ['c', 7]]), change))).toEqual({ b: 50, c: 7 })
-  })
-})
-
-describe('compareStores', () => {
-  const own = (productId: string, cents: number, date = '2026-12-30') => ({
-    id: productId, productId: `generic:${productId}`, storeId: 's1', cents, date, createdAt: '',
-  })
-  const real = (a: number, b: number, date?: string) =>
-    build({ prices: prices({ ownPrices: [own('a', a, date), own('b', b, date)] }) })
-
-  it('nennt den günstigeren Markt nur bei genug echten Preisen', () => {
-    expect(compareStores(real(100, 200), real(100, 210)).verdict).toBe('a')
-    expect(compareStores(real(100, 200), real(100, 200)).verdict).toBe('equal')
-    const result = compareStores(real(100, 200), build())
-    expect(result.verdict).toBe('notEnoughPrices')
-    expect(result.a).toMatchObject({ items: 2, realPrices: 2 })
-    expect(result.b).toMatchObject({ items: 2, realPrices: 0 })
-  })
-  it('zählt veraltete Preise nicht als echt', () => {
-    expect(compareStores(real(100, 200), real(90, 100, '2026-01-01')).verdict).toBe('notEnoughPrices')
   })
 })

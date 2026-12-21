@@ -5,11 +5,9 @@ import type {
   ListState,
   OwnPrice,
   Plan,
-  Product,
-  ProductChoice,
   Profile,
+  Receipt,
   Recipe,
-  ReportedPrice,
   StockItem,
   Store,
 } from '../domain/types'
@@ -23,12 +21,10 @@ class PlannerDb extends Dexie {
   ingredients!: EntityTable<Ingredient, 'id'>
   chains!: EntityTable<Chain, 'id'>
   stores!: EntityTable<Store, 'id'>
-  products!: EntityTable<Product, 'id'>
-  productChoices!: EntityTable<ProductChoice, 'id'>
   prices!: EntityTable<OwnPrice, 'id'>
   stock!: Table<StockItem, [string, string]>
   listStates!: EntityTable<ListState, 'planId'>
-  ext_prices!: EntityTable<ReportedPrice, 'id'>
+  receipts!: EntityTable<Receipt, 'planId'>
 
   constructor(name: string) {
     super(name)
@@ -47,6 +43,13 @@ class PlannerDb extends Dexie {
       ext_prices: 'id, productId',
     })
     this.version(2).stores({ settings: 'id' })
+    this.version(3).stores({
+      products: null,
+      productChoices: null,
+      ext_prices: null,
+      prices: 'id, storeId, ingredientId',
+      receipts: 'planId, storeId',
+    })
   }
 }
 
@@ -77,11 +80,10 @@ export const createDexieStorage = (name = 'wochenplaner'): Storage => {
     ingredients: repository(db.ingredients),
     chains: repository(db.chains),
     stores: repository(db.stores),
-    products: repository(db.products),
-    productChoices: profileScoped(db.productChoices),
     prices: {
       add: async (price) => void (await db.prices.add(price)),
       listByStore: async (storeId) => db.prices.where('storeId').equals(storeId).toArray(),
+      listByIngredient: async (id) => db.prices.where('ingredientId').equals(id).toArray(),
       remove: async (id) => db.prices.delete(id),
     },
     stock: {
@@ -96,7 +98,10 @@ export const createDexieStorage = (name = 'wochenplaner'): Storage => {
       },
     },
     listStates: repository(db.listStates),
-    external: { prices: repository(db.ext_prices) },
+    receipts: {
+      ...repository<Receipt, string>(db.receipts),
+      listByStore: async (storeId) => db.receipts.where('storeId').equals(storeId).toArray(),
+    },
     atomic: async (work) => db.transaction('rw', db.tables, work),
     watch: (query, next, error) => {
       const subscription = liveQuery(query).subscribe({ next, error })

@@ -1,9 +1,10 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cookInSlot } from '../domain/planEdit'
-import { builtInIngredients, builtInRecipes, demo } from '../seed'
+import { cookInSlot, swapInWeek } from '../domain/planEdit'
+import { suggestSwaps } from '../domain/suggest'
+import { builtInIngredients, builtInRecipes, demo, swapOptions } from '../seed'
 import {
-  activePlan, completeShopping, createPlan, removeStore, reopenShopping, saveStore, updateList, ingredientUsedIn, newId, removeIngredient, removeRecipe, saveCopy, swapEverywhere, updatePlan,
+  activePlan, completeShopping, createPlan, forgetReceipts, removeStore, reopenShopping, saveReceipt, saveStore, updateList, ingredientUsedIn, newId, removeIngredient, removeRecipe, saveCopy, swapEverywhere, updatePlan,
 } from './actions'
 import { createDexieStorage } from './dexieStorage'
 import { loadPlan } from './loadPlan'
@@ -15,7 +16,7 @@ let storage: Storage
 beforeEach(() => {
   storage = createDexieStorage(`actions-${newId()}`)
 })
-const total = async (id: string) => (await loadPlan(storage, id, '2027-01-02'))?.list.totals.total
+const total = async (id: string) => (await loadPlan(storage, id))?.list.totals.total
 const household = { name: 'Haushalt', persons: 2, budget: 5000, diet: 'all', allergies: [], dislikes: [], equipment: [], homeStoreId: null } as const
 
 describe('Wochen', () => {
@@ -107,11 +108,71 @@ describe('Einkauf', () => {
     await removeStore(storage, 'demo-store')
     expect((await storage.plans.get('demo-plan'))?.storeId).toBeNull()
     expect((await storage.profiles.get('demo-profile'))?.homeStoreId).toBeNull()
-    const chain = { id: 'hof', name: 'Hofladen Meyer', ownBrands: [], aliases: [] }
+    const chain = { id: 'hof', name: 'Hofladen Meyer' }
     await saveStore(storage, { id: 'h', chainId: 'hof', name: '' }, chain)
     expect((await storage.profiles.get('demo-profile'))?.homeStoreId).toBe('h')
     expect(await storage.chains.list()).toHaveLength(1)
     await removeStore(storage, 'h')
     expect(await storage.chains.list()).toEqual([])
+  })
+})
+
+describe('Lernen aus der Kassensumme', () => {
+  const today = '2027-01-02'
+  beforeEach(() => seedDemo(storage, demo))
+  const next = async () => {
+    await saveCopy(storage, demo.plan, { startDate: '2027-01-10', name: 'Folgewoche', isTemplate: false })
+    return (await activePlan(storage))?.id ?? ''
+  }
+
+  it('passt die nächste Woche an, aber nur im selben Markt', async () => {
+    const id = await next()
+    await storage.stores.put({ id: 'andere', chainId: 'edeka', name: 'Andere' })
+    // 20 % teurer als geschätzt, davon zählt beim ersten Mal die Hälfte
+    await completeShopping(storage, 'demo-plan', today, true, 3817)
+    await storage.stock.replace('demo-profile', new Map())
+    const view = await loadPlan(storage, id)
+    expect(view?.input.prices.factor).toBeCloseTo(1.1, 3)
+    expect(Math.abs((view?.list.totals.total ?? 0) - 3499)).toBeLessThan(15)
+    expect((await loadPlan(storage, id, 'andere'))?.list.totals.total).toBe(3181)
+    await forgetReceipts(storage, 'demo-store')
+    expect(await total(id)).toBe(3181)
+  })
+  it('lässt sich nachtragen, ändern und entfernen', async () => {
+    await saveReceipt(storage, 'demo-plan', 3000)
+    expect(await storage.receipts.list()).toEqual([])
+    await completeShopping(storage, 'demo-plan', today, true)
+    await saveReceipt(storage, 'demo-plan', 3817)
+    await saveReceipt(storage, 'demo-plan', 3181)
+    expect(await storage.receipts.list()).toMatchObject([{ total: 3181, estimated: 3181, known: 0, date: today }])
+    await saveReceipt(storage, 'demo-plan', null)
+    expect(await storage.receipts.list()).toEqual([])
+  })
+})
+
+describe('Tauschvorschläge', () => {
+  beforeEach(() => seedDemo(storage, demo))
+  const suggest = async () => {
+    const view = await loadPlan(storage, 'demo-plan')
+    if (!view) throw new Error('Plan fehlt')
+    return { view, found: suggestSwaps(swapOptions, { ...view, bought: view.state.bought }) }
+  }
+
+  it('sparen genau das, was sie versprechen', async () => {
+    const { view, found } = await suggest()
+    expect(found.length).toBeGreaterThan(0)
+    for (const { swap, saving } of found) {
+      await storage.plans.put(swapInWeek(view.plan, view.recipes, swap))
+      expect(await total('demo-plan')).toBe(3181 - saving)
+    }
+  })
+  it('beachten Abneigungen, Allergien und schon Gekauftes', async () => {
+    expect((await suggest()).found.map((s) => s.swap.to)).not.toContain('magerquark')
+    await storage.profiles.put({ ...demo.profile, dislikes: ['Linsen'], allergies: ['soy'] })
+    await updateList(storage, 'demo-plan', (s) => ({ ...s, bought: { paprika: 500 } }))
+    const swaps = (await suggest()).found.map((s) => s.swap)
+    expect(swaps.map((s) => s.to)).not.toContain('tofu')
+    expect(swaps.map((s) => s.to)).not.toContain('rote-linsen')
+    expect(swaps.map((s) => s.from)).not.toContain('paprika')
   })
 })

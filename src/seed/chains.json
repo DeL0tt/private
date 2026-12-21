@@ -1,11 +1,11 @@
 [
-  { "id": "edeka", "name": "Edeka", "ownBrands": ["Gut & Günstig", "EDEKA", "EDEKA Bio"], "aliases": ["EDEKA", "E-Center", "Edeka Center"] },
-  { "id": "rewe", "name": "Rewe", "ownBrands": ["ja!", "REWE Beste Wahl", "REWE Bio"], "aliases": ["REWE", "REWE Center"] },
-  { "id": "aldi-nord", "name": "Aldi Nord", "ownBrands": ["Milsani", "Gut Bio"], "aliases": ["ALDI Nord", "ALDI NORD"] },
-  { "id": "aldi-sued", "name": "Aldi Süd", "ownBrands": ["Milsani", "Gut Bio"], "aliases": ["ALDI Süd", "ALDI SÜD"] },
-  { "id": "lidl", "name": "Lidl", "ownBrands": ["Milbona", "Bioness"], "aliases": ["LIDL"] },
-  { "id": "kaufland", "name": "Kaufland", "ownBrands": ["K-Classic", "K-Bio"], "aliases": ["KAUFLAND"] },
-  { "id": "netto", "name": "Netto Marken-Discount", "ownBrands": ["BioBio", "Gutes Land"], "aliases": ["Netto"] },
-  { "id": "penny", "name": "Penny", "ownBrands": ["Penny", "Naturgut"], "aliases": ["PENNY"] },
-  { "id": "norma", "name": "Norma", "ownBrands": ["Bio Sonne"], "aliases": ["NORMA"] }
+  {"id": "edeka", "name": "Edeka"},
+  {"id": "rewe", "name": "Rewe"},
+  {"id": "aldi-nord", "name": "Aldi Nord"},
+  {"id": "aldi-sued", "name": "Aldi Süd"},
+  {"id": "lidl", "name": "Lidl"},
+  {"id": "kaufland", "name": "Kaufland"},
+  {"id": "netto", "name": "Netto Marken-Discount"},
+  {"id": "penny", "name": "Penny"},
+  {"id": "norma", "name": "Norma"}
 ]

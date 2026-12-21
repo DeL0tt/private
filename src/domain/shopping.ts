@@ -1,5 +1,5 @@
 import type { ById } from './demand'
-import { genericProduct, resolvePrice, type PriceContext, type ResolvedPrice } from './prices'
+import { resolvePrice, type PriceContext, type ResolvedPrice } from './prices'
 import {
   DEPARTMENTS,
   type Amounts,
@@ -7,7 +7,6 @@ import {
   type CustomItem,
   type Department,
   type Ingredient,
-  type Product,
 } from './types'
 
 /** Fängt Rundungsfehler ab, damit z. B. 0,1 + 0,2 keine Packung zusätzlich ergibt. */
@@ -20,7 +19,6 @@ export const packsNeeded = (need: number, stock: number, packSize: number): numb
 
 export interface ShoppingLine {
   ingredient: Ingredient
-  product: Product
   need: number
   stock: number
   packs: number
@@ -32,8 +30,6 @@ export interface ShoppingLine {
 export interface ShoppingTotals {
   total: Cents
   remaining: Cents
-  /** Anteil der Summe, der auf Schätzpreisen beruht. */
-  estimated: Cents
   /** Posten, die in der Summe fehlen, weil kein Preis bekannt ist. */
   unpriced: number
 }
@@ -51,8 +47,6 @@ export interface ShoppingInput {
   demand: ReadonlyMap<string, number>
   ingredients: ById<Ingredient>
   stock: ReadonlyMap<string, number>
-  /** Gewähltes Produkt je Zutat. Ohne Wahl gilt das Standardprodukt. */
-  products: ReadonlyMap<string, Product>
   customItems: readonly CustomItem[]
   budget: Cents
   prices: PriceContext
@@ -66,12 +60,11 @@ export const buildShoppingList = (input: ShoppingInput): ShoppingList => {
   for (const [ingredientId, need] of input.demand) {
     const ingredient = input.ingredients.get(ingredientId)
     if (!ingredient || need <= 0) continue
-    const product = input.products.get(ingredientId) ?? genericProduct(ingredient)
     const stock = input.stock.get(ingredientId) ?? 0
-    const packs = packsNeeded(need, stock, product.packSize)
-    const price = resolvePrice(product, ingredient, input.prices)
+    const packs = packsNeeded(need, stock, ingredient.packSize)
+    const price = resolvePrice(ingredient, input.prices)
     const total = packs === 0 ? 0 : price && price.cents * packs
-    all.push({ ingredient, product, need, stock, packs, price, total })
+    all.push({ ingredient, need, stock, packs, price, total })
   }
   all.sort(
     (a, b) =>
@@ -83,14 +76,10 @@ export const buildShoppingList = (input: ShoppingInput): ShoppingList => {
   const customItems = [...input.customItems].sort((a, b) => byDepartment(a.department, b.department))
 
   let total = 0
-  let estimated = 0
   let unpriced = 0
   for (const line of lines) {
     if (line.total === null) unpriced += 1
-    else {
-      total += line.total
-      if (line.price?.origin === 'estimate') estimated += line.total
-    }
+    else total += line.total
   }
   for (const item of customItems) {
     if (item.cents === null) unpriced += 1
@@ -101,7 +90,7 @@ export const buildShoppingList = (input: ShoppingInput): ShoppingList => {
     lines,
     covered: all.filter((line) => line.packs === 0),
     customItems,
-    totals: { total, remaining: input.budget - total, estimated, unpriced },
+    totals: { total, remaining: input.budget - total, unpriced },
   }
 }
 
@@ -115,7 +104,7 @@ export const mostExpensive = (list: ShoppingList, count: number): ShoppingLine[]
 /** Schlüssel, unter dem ein eigener Posten in `ListState.bought` steht. */
 export const customKey = (item: CustomItem): string => `custom:${item.id}`
 
-export const lineAmount = (line: ShoppingLine): number => line.packs * line.product.packSize
+export const lineAmount = (line: ShoppingLine): number => line.packs * line.ingredient.packSize
 
 export const isBought = (line: ShoppingLine, bought: Amounts): boolean =>
   (bought[line.ingredient.id] ?? 0) >= lineAmount(line) - EPSILON

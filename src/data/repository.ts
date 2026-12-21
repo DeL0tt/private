@@ -4,11 +4,9 @@ import type {
   ListState,
   OwnPrice,
   Plan,
-  Product,
-  ProductChoice,
   Profile,
+  Receipt,
   Recipe,
-  ReportedPrice,
   StockItem,
   Store,
 } from '../domain/types'
@@ -33,6 +31,7 @@ export interface ProfileScoped<T, K = string> extends Repository<T, K> {
 export interface PriceHistory {
   add(price: OwnPrice): Promise<void>
   listByStore(storeId: string): Promise<OwnPrice[]>
+  listByIngredient(ingredientId: string): Promise<OwnPrice[]>
   remove(id: string): Promise<void>
 }
 
@@ -56,13 +55,11 @@ export interface Storage {
   /** Nur selbst angelegte Ketten, die mitgelieferten stehen in `seed/chains.json`. */
   chains: Repository<Chain>
   stores: Repository<Store>
-  products: Repository<Product>
-  productChoices: ProfileScoped<ProductChoice>
   prices: PriceHistory
+  /** Kassensummen, Schlüssel ist der Plan. */
+  receipts: Repository<Receipt> & { listByStore(storeId: string): Promise<Receipt[]> }
   stock: Stock
   listStates: Repository<ListState>
-  /** Zwischenspeicher fremder Daten (ODbL), getrennt von den Nutzerdaten. */
-  external: { prices: Repository<ReportedPrice> }
 
   /** Alles in `work` wird ganz oder gar nicht gespeichert. */
   atomic<T>(work: () => Promise<T>): Promise<T>

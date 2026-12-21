@@ -6,13 +6,13 @@ import { localIsoDate, slotKey, slotsInRange } from '../../domain/dates'
 import type { SlotRef } from '../../domain/types'
 import { t } from '../../i18n'
 import { demo } from '../../seed'
-import { BudgetRing } from '../../ui/BudgetRing'
 import { Button, buttonClass, Dialog, ErrorText, Ready } from '../../ui/controls'
 import { formatAmount, formatDay, formatDayNumber, formatWeekday, formatWeekdayShort } from '../../ui/format'
 import { Issues, mentionsAllergy, planIssueText } from '../../ui/issues'
 import { fromDraft, ItemsEditor, toDraft } from '../../ui/ItemsEditor'
 import { storage, useSave } from '../../ui/storage'
 import { EditPeriodDialog, NewWeekDialog } from '../weeks/PeriodDialogs'
+import { BudgetRing } from '../budget/BudgetRing'
 import { SlotDialog } from './SlotDialog'
 import { slotInfo } from './slotInfo'
 import { usePlanView } from './usePlanView'
@@ -100,7 +100,7 @@ const Week = ({ view }: { view: PlanView }) => {
             </a>
           </div>
         </div>
-        <BudgetRing list={view.list} budget={plan.budget} />
+        <BudgetRing view={view} />
       </header>
 
       <div className="mt-6">

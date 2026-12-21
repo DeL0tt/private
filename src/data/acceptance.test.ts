@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { slotKey, slotsInRange } from '../domain/dates'
 import type { CookBatch, Plan, Profile } from '../domain/types'
 import { ALLERGENS, DEPARTMENTS, MEALS } from '../domain/types'
-import { builtInChains, demo } from '../seed'
+import { builtInChains, demo, swapOptions } from '../seed'
 import { activePlan, completeShopping, saveCopy } from './actions'
 import { createDexieStorage } from './dexieStorage'
 import { loadPlan } from './loadPlan'
@@ -15,7 +15,7 @@ let storage: Storage
 let run = 0
 
 const load = async (planId = 'demo-plan', storeId?: string) => {
-  const view = await loadPlan(storage, planId, today, storeId)
+  const view = await loadPlan(storage, planId, storeId)
   if (!view) throw new Error('Plan fehlt')
   return view
 }
@@ -28,7 +28,7 @@ beforeEach(async () => {
 describe('Beispielwoche', () => {
   it('kostet ohne Vorrat 31,81 € und lässt 3,19 € übrig', async () => {
     const { list, issues } = await load()
-    expect(list.totals).toEqual({ total: 3181, remaining: 319, estimated: 3181, unpriced: 0 })
+    expect(list.totals).toEqual({ total: 3181, remaining: 319, unpriced: 0 })
     expect(issues).toEqual([])
     expect(Object.fromEntries(list.lines.map((l) => [l.ingredient.id, l.packs]))).toEqual({
       skyr: 3, haferflocken: 1, eier: 1, haehnchenbrust: 1, 'tk-gemuese': 2, kidneybohnen: 2, reis: 1, vollkornbrot: 1,
@@ -51,9 +51,9 @@ describe('Beispielwoche', () => {
   it('kostet mit eigenem Skyr-Preis 32,71 €, aber nur in dieser Filiale', async () => {
     await storage.stores.put({ id: 'andere', chainId: 'edeka', name: 'Andere Filiale' })
     await storage.prices.add({
-      id: 'skyr-1', productId: 'generic:skyr', storeId: 'demo-store', cents: 179, date: today, createdAt: `${today}T10:00:00Z`,
+      id: 'skyr-1', ingredientId: 'skyr', packSize: 500, storeId: 'demo-store', cents: 179, date: today, createdAt: `${today}T10:00:00Z`,
     })
-    expect((await load()).list.totals).toMatchObject({ total: 3271, estimated: 3271 - 3 * 179 })
+    expect((await load()).list.totals).toMatchObject({ total: 3271, remaining: 229 })
     expect((await load('demo-plan', 'andere')).list.totals.total).toBe(3181)
   })
 
@@ -66,6 +66,7 @@ describe('Beispielwoche', () => {
     const slots = slotsInRange(demo.plan.start, demo.plan.end, demo.plan.meals).map(slotKey)
     expect(Object.keys(demo.plan.slots).sort()).toEqual(slots.sort())
     expect(builtInChains).toHaveLength(9)
+    expect(swapOptions.every((s) => ids.has(s.from) && ids.has(s.to) && s.factor > 0)).toBe(true)
   })
 
   it('liefert zu jeder zu kaufenden Zutat genau einen Schätzpreis in ganzen Cent', () => {
@@ -130,7 +131,7 @@ describe('Datenschicht', () => {
     expect((await storage.profiles.get('demo-profile'))?.budget).toBe(4000)
   })
   it('bewahrt alte Preise als Verlauf', async () => {
-    const price = { id: '1', productId: 'generic:skyr', storeId: 'demo-store', cents: 179, date: today, createdAt: '' }
+    const price = { id: '1', ingredientId: 'skyr', packSize: 500, storeId: 'demo-store', cents: 179, date: today, createdAt: '' }
     await storage.prices.add(price)
     await expect(storage.prices.add({ ...price, cents: 1 })).rejects.toThrow()
     await storage.prices.add({ ...price, id: '2', cents: 189 })

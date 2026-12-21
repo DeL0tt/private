@@ -1,5 +1,6 @@
 import { addDays, compareSlots, daysBetween, parseSlotKey, slotKey, slotsInRange } from './dates'
 import { MAX_LEFTOVER_DAYS } from './checks'
+import type { ById } from './demand'
 import type {
   CookBatch,
   IsoDate,
@@ -164,6 +165,20 @@ export const swapInPlan = (plan: Plan, swap: Swap): Plan => ({
       .map((s) => (s.to === swap.from ? { ...s, to: swap.to, factor: s.factor * swap.factor } : s))
       .filter((s) => s.from !== s.to),
   })),
+})
+
+/** Tauscht eine Zutat in einer ganzen Woche, die Rezepte bleiben unverändert. */
+export const swapInWeek = (plan: Plan, recipes: ById<Recipe>, swap: Swap): Plan => ({
+  ...swapInPlan({ ...plan, batches: [] }, swap),
+  batches: plan.batches.map((b) => {
+    const swaps = b.swaps.map((s) =>
+      s.to === swap.from ? { ...s, to: swap.to, factor: s.factor * swap.factor } : s,
+    )
+    const isNew =
+      recipes.get(b.recipeId)?.items.some((i) => i.ingredientId === swap.from) &&
+      !b.swaps.some((s) => s.from === swap.from)
+    return { ...b, swaps: (isNew ? [...swaps, swap] : swaps).filter((s) => s.from !== s.to) }
+  }),
 })
 
 export const planUses = (plan: Plan, ingredientId: string): boolean =>

@@ -1,7 +1,9 @@
+import { localIsoDate } from '../domain/dates'
+import { receiptBasis } from '../domain/learning'
 import { buyAll, stockAfter, undoStock } from '../domain/shopping'
 import { copyPlan, planUses, swapInPlan, swapInRecipe } from '../domain/planEdit'
-import type { Chain, IsoDate, ListState, Plan, Profile, Store, Swap } from '../domain/types'
-import { emptyList, loadPlan } from './loadPlan'
+import type { Cents, Chain, Ingredient, IsoDate, ListState, Plan, Profile, Store, Swap } from '../domain/types'
+import { emptyList, loadPlan, type PlanView } from './loadPlan'
 import type { Storage } from './repository'
 
 /** Eigene Zufalls-ID, weil `crypto.randomUUID` ohne HTTPS fehlt. */
@@ -82,6 +84,7 @@ export const removeIngredient = (storage: Storage, id: string): Promise<boolean>
   storage.atomic(async () => {
     if ((await ingredientUsedIn(storage, id)).length > 0) return false
     if (await inStock(storage, id)) return false
+    for (const price of await storage.prices.listByIngredient(id)) await storage.prices.remove(price.id)
     await storage.ingredients.remove(id)
     return true
   })
@@ -108,14 +111,18 @@ export const completeShopping = (
   planId: string,
   today: IsoDate,
   everythingBought: boolean,
+  receiptTotal: Cents | null = null,
 ): Promise<void> =>
   storage.atomic(async () => {
-    const view = await loadPlan(storage, planId, today)
+    const view = await loadPlan(storage, planId)
     if (!view || view.state.completed) return
     const { demand, ingredients, stock, list, state, profile } = view
     const bought = everythingBought ? buyAll(list, state.bought) : state.bought
     const after = stockAfter({ demand, ingredients, stock, bought })
     await storage.stock.replace(profile.id, after)
+    // Der Markt steht jetzt fest, auch wenn sich der Stammmarkt später ändert.
+    if (view.store) await storage.plans.put({ ...view.plan, storeId: view.store.id })
+    await putReceipt(storage, view, bought, today, receiptTotal)
     await storage.listStates.put({
       ...state,
       bought,
@@ -125,6 +132,53 @@ export const completeShopping = (
         stockAfter: Object.fromEntries(after),
       },
     })
+  })
+
+const putReceipt = async (
+  storage: Storage,
+  { plan, store, state, ingredients, input }: PlanView,
+  bought: ListState['bought'],
+  date: IsoDate,
+  total: Cents | null,
+): Promise<void> => {
+  if (total === null || !store) return storage.receipts.remove(plan.id)
+  await storage.receipts.put({
+    ...receiptBasis(bought, state.customItems, ingredients, input.prices),
+    planId: plan.id,
+    storeId: store.id,
+    date,
+    total,
+  })
+}
+
+/** Trägt die Kassensumme nach oder ändert sie. `null` entfernt sie. */
+export const saveReceipt = (storage: Storage, planId: string, total: Cents | null): Promise<void> =>
+  storage.atomic(async () => {
+    const view = await loadPlan(storage, planId)
+    if (view?.state.completed) await putReceipt(storage, view, view.state.bought, view.state.completed.date, total)
+  })
+
+/** Vergisst alles, was die App aus den Kassensummen eines Markts gelernt hat. */
+export const forgetReceipts = (storage: Storage, storeId: string): Promise<void> =>
+  storage.atomic(async () => {
+    for (const receipt of await storage.receipts.listByStore(storeId)) await storage.receipts.remove(receipt.planId)
+  })
+
+export const addOwnPrice = (
+  storage: Storage,
+  ingredient: Ingredient,
+  storeId: string,
+  cents: Cents,
+  now: Date,
+): Promise<void> =>
+  storage.prices.add({
+    id: newId(),
+    ingredientId: ingredient.id,
+    storeId,
+    cents,
+    packSize: ingredient.packSize,
+    date: localIsoDate(now),
+    createdAt: now.toISOString(),
   })
 
 export const reopenShopping = (storage: Storage, planId: string): Promise<void> =>
@@ -157,13 +211,11 @@ const removeUnusedChains = async (storage: Storage) => {
   for (const chain of await storage.chains.list()) if (!used.has(chain.id)) await storage.chains.remove(chain.id)
 }
 
-/** Löscht einen Markt samt seinen Preisen und löst alle Verweise darauf. */
+/** Löscht einen Markt samt seinen Preisen und Kassensummen und löst alle Verweise darauf. */
 export const removeStore = (storage: Storage, id: string): Promise<void> =>
   storage.atomic(async () => {
     for (const price of await storage.prices.listByStore(id)) await storage.prices.remove(price.id)
-    for (const choice of await storage.productChoices.list()) {
-      if (choice.storeId === id) await storage.productChoices.remove(choice.id)
-    }
+    for (const receipt of await storage.receipts.listByStore(id)) await storage.receipts.remove(receipt.planId)
     const [plans, profiles] = [await storage.plans.list(), await storage.profiles.list()]
     await storage.plans.putMany(plans.filter((p) => p.storeId === id).map((p) => ({ ...p, storeId: null })))
     await storage.profiles.putMany(

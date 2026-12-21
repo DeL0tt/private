@@ -1,9 +1,11 @@
 import { useId, useState } from 'react'
-import { budgetStatus } from '../domain/budget'
-import { mostExpensive, type ShoppingList } from '../domain/shopping'
-import type { Cents } from '../domain/types'
-import { t, tn } from '../i18n'
-import { formatMoney } from './format'
+import type { PlanView } from '../../data/loadPlan'
+import { budgetStatus } from '../../domain/budget'
+import { mostExpensive } from '../../domain/shopping'
+import type { Cents } from '../../domain/types'
+import { t, tn } from '../../i18n'
+import { formatMoney } from '../../ui/format'
+import { SwapSuggestions } from './SwapSuggestions'
 
 const RADIUS = 44
 const LENGTH = 2 * Math.PI * RADIUS
@@ -11,22 +13,22 @@ const LENGTH = 2 * Math.PI * RADIUS
 const approx = (cents: Cents) =>
   cents < 50 ? t('budget.under1') : t('budget.approx', { euros: Math.round(cents / 100) })
 
-/** Budget als Topf von oben. Alle Beträge sind gerundete Schätzungen. */
-export const BudgetRing = ({
-  list,
-  budget,
-  compact = false,
-}: {
-  list: ShoppingList
-  budget: Cents
-  compact?: boolean
-}) => {
+/** Budget als Topf von oben: gerundete Schätzung, nach dem Einkauf die Kassensumme, falls eingetragen. */
+export const BudgetRing = ({ view, compact = false }: { view: PlanView; compact?: boolean }) => {
+  const { list, plan } = view
+  const { budget } = plan
   const [open, setOpen] = useState(false)
   const detailsId = useId()
-  const { total, unpriced } = list.totals
-  const { level, fill, euros, overEuros } = budgetStatus(total, budget)
+  const paid = view.state.completed && view.receipt ? view.receipt.total : null
+  const { total } = list.totals
+  const unpriced = paid === null ? list.totals.unpriced : 0
+  const { level: estimatedLevel, fill, euros, overEuros } = budgetStatus(paid ?? total, budget)
+  // "Könnte knapp werden" ergibt nach dem Bezahlen keinen Sinn mehr.
+  const level = paid !== null && estimatedLevel === 'tight' ? 'ok' : estimatedLevel
   const message =
-    level === 'over'
+    paid !== null
+      ? t(level === 'over' ? 'budget.paidOver' : 'budget.paidOk', { amount: formatMoney(Math.abs(paid - budget)) })
+      : level === 'over'
       ? overEuros > 0
         ? t('budget.over', { euros: overEuros })
         : t('budget.justOver')
@@ -72,7 +74,7 @@ export const BudgetRing = ({
             )}
           </svg>
           <span className="absolute inset-0 flex flex-col items-center justify-center leading-tight tabular-nums">
-            <span className="font-bold">{t('budget.approx', { euros })}</span>
+            <span className="font-bold">{paid === null ? t('budget.approx', { euros }) : formatMoney(paid)}</span>
             <span className={`text-muted ${compact ? 'text-xs' : 'text-sm'}`}>{t('budget.of', { budget: formatMoney(budget) })}</span>
           </span>
         </span>
@@ -82,21 +84,22 @@ export const BudgetRing = ({
           <span className="mt-1 block text-sm text-rim underline underline-offset-4">{t('budget.details')}</span>
         </span>
       </button>
-      <div id={detailsId} hidden={!open} className="mt-3 max-w-sm">
+      <div id={detailsId} hidden={!open} className="mt-3 max-h-[60dvh] max-w-sm overflow-y-auto pr-1 pb-1">
         {top.length > 0 && (
           <>
             <h2 className="font-semibold">{t('budget.top')}</h2>
             <ol className="mt-1">
               {top.map((line) => (
                 <li key={line.ingredient.id} className="flex justify-between border-b border-line py-1.5">
-                  <span>{line.product.name}</span>
+                  <span>{line.ingredient.name}</span>
                   <span className="text-muted tabular-nums">{approx(line.total ?? 0)}</span>
                 </li>
               ))}
             </ol>
           </>
         )}
-        <p className="mt-2 text-sm text-muted">{t('budget.note')}</p>
+        {open && !view.state.completed && <SwapSuggestions view={view} />}
+        <p className="mt-3 text-sm text-muted">{t('budget.note')}</p>
       </div>
     </div>
   )

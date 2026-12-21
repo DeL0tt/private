@@ -135,9 +135,6 @@ export interface Profile {
 export interface Chain {
   id: string
   name: string
-  ownBrands: string[]
-  /** Andere Schreibweisen in fremden Daten. */
-  aliases: string[]
 }
 
 export interface Store {
@@ -146,47 +143,31 @@ export interface Store {
   name: string
 }
 
-export interface Product {
-  id: string
-  ingredientId: string
-  name: string
-  brand: string | null
-  packSize: number
-  barcode: string | null
-}
-
-/** Welches Produkt ein Profil in einem Markt für eine Zutat kauft. */
-export interface ProductChoice {
-  id: string
-  profileId: string
-  storeId: string
-  ingredientId: string
-  productId: string
-}
-
-/** Selbst erfasster Preis. Wird nie überschrieben, neue Preise kommen dazu. */
+/** Selbst erfasster Preis einer Packung. Wird nie überschrieben, neue Preise kommen dazu. */
 export interface OwnPrice {
   id: string
-  productId: string
+  ingredientId: string
   storeId: string
   cents: Cents
+  /** Packungsgröße bei der Erfassung. */
+  packSize: number
   date: IsoDate
-  /** Zeitstempel, entscheidet bei mehreren Preisen am selben Tag. */
+  /** Zeitstempel, der neueste Preis gilt. */
   createdAt: string
-  /** Letzter Tag eines Angebots. Fehlt bei normalen Preisen. */
-  offerUntil?: IsoDate
 }
 
-/** Gemeldeter Preis aus einer fremden Quelle, getrennt von den Nutzerdaten gespeichert. */
-export interface ReportedPrice {
-  id: string
-  source: string
-  productId: string
-  chainId: string
-  /** `null`, wenn die Filiale keiner eigenen Filiale entspricht. */
-  storeId: string | null
-  cents: Cents
+/** Kassensumme eines Einkaufs, höchstens eine je Plan. */
+export interface Receipt {
+  planId: string
+  storeId: string
   date: IsoDate
+  total: Cents
+  /** Schätzpreise des Gekauften ohne gelernten Faktor. */
+  estimated: Cents
+  /** Gekauftes mit eigenem Preis und eigene Posten. */
+  known: Cents
+  /** Gekaufte Posten ohne jeden Preis. */
+  unpriced: number
 }
 
 export interface StockItem {

@@ -29,15 +29,16 @@ Nach jeder Etappe laufen Tests, Lint und Build fehlerfrei, danach folgt ein Comm
 
 - Geld in ganzen Cent, Mengen in g, ml oder Stück, Daten als `JJJJ-MM-TT`.
 - Zutaten verbraucht nur der Kochvorgang (`CookBatch`). Felder verteilen seine Portionen.
-- Sichtbar ist nur die gerundete Schätzung im Budget-Ring (`ui/BudgetRing.tsx`), gerechnet wird auf den Cent.
+- Sichtbar ist nur die gerundete Schätzung im Budget-Ring (`features/budget/BudgetRing.tsx`), gerechnet wird auf den Cent. Nach dem Einkauf zeigt er die Kassensumme, falls eingetragen.
 - Ein eigener Preis geht dem Schätzpreis vor, gilt aber nie in einer anderen Filiale.
 - Die Preise in `seed/ingredients.json` sind grobe Schätzungen ohne Quelle (Stand Dezember 2026, einfache Eigenmarken). Nie als echte Preise darstellen.
 - Abhaken speichert die gekaufte Menge (`ListState.bought`), kein bloßes Häkchen. Braucht der Plan später mehr, ist der Posten wieder offen.
 - "Einkauf abschließen" bucht haltbare Reste in den Vorrat. Die abgeschlossene Liste rechnet weiter mit dem Vorrat von vorher (`completed.stockBefore`).
-- Feste Preisunterschiede zwischen Ketten gibt es nicht. Gelernt wird je Filiale aus der Kassensumme.
-- Ein Angebot muss am Einkaufstag noch gelten. Danach zählt der normale Preis.
-- Schätzpreise werden anteilig auf andere Packungsgrößen umgerechnet. Ohne Preis bleibt `null` und wird gezählt, nie 0.
-- Eigene Preise werden nur ergänzt, nie überschrieben.
+- Feste Preisunterschiede zwischen Ketten gibt es nicht. Gelernt wird je Filiale aus der Kassensumme (`domain/learning.ts`). Der Faktor gilt nur für Schätzpreise, nie für eigene Preise.
+- `Receipt.estimated` steht immer ohne gelernten Faktor, sonst würde die App aus sich selbst lernen.
+- Tauschvorschläge (`domain/suggest.ts`, Paare in `seed/swaps.json`) rechnen die ganze Woche mit ganzen Packungen durch. `swapInWeek` ändert nur den Plan, nie das Rezept.
+- Eigene Preise werden anteilig umgerechnet, wenn sich die Packungsgröße der Zutat ändert. Ohne Preis bleibt `null` und wird gezählt, nie 0.
+- Eigene Preise werden nur ergänzt, nie überschrieben. Einträge lassen sich löschen.
 - `allergens: null` heißt "nicht eingetragen" und erzeugt bei Allergien einen Hinweis. Mitgelieferte Mischprodukte bleiben deshalb eher `null`, als unvollständige Angaben zu machen.
 - Plan, Liste und Vorrat gehören zu einem Profil. Rezepte, Zutaten, Märkte und Preise teilen sich alle.
 
@@ -54,8 +55,6 @@ Emaille-Geschirr: kühles Weiß, kobaltblauer Rand, der Budget-Ring ist ein Topf
 
 ## Stand
 
-Etappe 3 von 6 fertig: Wochenplan, Rezepte, Zutaten, Vorlagen, Einkaufsliste, Vorrat, Märkte, Anzeige des Budget-Rings. Der gewählte Markt beeinflusst die Schätzung erst ab Etappe 4.
+Etappe 4 von 6 fertig: Wochenplan, Rezepte, Zutaten, Vorlagen, Einkaufsliste, Vorrat, Märkte, Budget-Ring mit Tauschvorschlägen, eigene Preise, Lernen aus der Kassensumme.
 
-Für Etappe 4 offen: Tauschvorschläge am Ring, eigene Preise, Lernen aus der Kassensumme.
-
-In Etappe 4 aufräumen: gemeldete Preise (`ReportedPrice`, `ext_prices`) und `domain/compare.ts` gehören nicht mehr zu Version 1.
+Offen für Etappe 5: Einrichtung, Export und Import, Offline-Betrieb (PWA), Playwright-Test. Etappe 6: Feinschliff, Barrierefreiheit, README.

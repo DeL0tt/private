@@ -1,25 +1,27 @@
-import { useState, type ReactNode } from 'react'
-import { completeShopping, newId, reopenShopping, updateList, updatePlan } from '../../data/actions'
+import { useMemo, useState, type ReactNode } from 'react'
+import { completeShopping, newId, reopenShopping, saveReceipt, updateList, updatePlan } from '../../data/actions'
 import type { PlanView } from '../../data/loadPlan'
 import { localIsoDate } from '../../domain/dates'
+import { learnedFactor, receiptProblem } from '../../domain/learning'
 import { customKey, isBought, lineAmount, type ShoppingLine } from '../../domain/shopping'
-import { DEPARTMENTS, type Amounts, type CustomItem, type Department } from '../../domain/types'
+import { DEPARTMENTS, type Amounts, type Cents, type CustomItem, type Department } from '../../domain/types'
 import { t, tn } from '../../i18n'
-import { BudgetRing } from '../../ui/BudgetRing'
 import { Button, buttonClass, Check, Dialog, ErrorText, Ready, SelectField, Stepper, TextField } from '../../ui/controls'
-import { formatAmount, formatDay, moneyInput, parseMoney } from '../../ui/format'
+import { formatAmount, formatDay, formatMoney, moneyInput, parseMoney } from '../../ui/format'
 import { storage, useSave, useWatch } from '../../ui/storage'
+import { BudgetRing } from '../budget/BudgetRing'
 import { EmptyPlan } from '../plan/PlanPage'
 import { usePlanView } from '../plan/usePlanView'
+import { learnedText } from '../stores/learnedText'
 import { loadStores } from '../stores/storeLabel'
 
-const packText = ({ ingredient, product, packs }: ShoppingLine): string =>
+const packText = ({ ingredient, packs }: ShoppingLine): string =>
   t('list.packs', {
     count: packs,
     size:
-      ingredient.unit === 'piece' && ingredient.packLabel && product.packSize === 1
+      ingredient.unit === 'piece' && ingredient.packLabel && ingredient.packSize === 1
         ? ingredient.packLabel
-        : formatAmount(product.packSize, ingredient.unit),
+        : formatAmount(ingredient.packSize, ingredient.unit),
   })
 
 export const ListPage = () => (
@@ -28,7 +30,7 @@ export const ListPage = () => (
 
 const List = ({ view }: { view: PlanView }) => {
   const { plan, list, state } = view
-  const [open, setOpen] = useState<'add' | 'complete' | CustomItem | null>(null)
+  const [open, setOpen] = useState<'add' | 'complete' | 'receipt' | CustomItem | null>(null)
   const { failed, save } = useSave()
   const close = () => {
     setOpen(null)
@@ -54,7 +56,7 @@ const List = ({ view }: { view: PlanView }) => {
       <h1 className="text-3xl font-bold">{t('list.title')}</h1>
       <StoreChoice view={view} />
       <div className="sticky top-0 z-10 -mx-4 mt-2 border-b border-line bg-paper px-4 py-2 md:mx-0 md:px-0">
-        <BudgetRing list={list} budget={plan.budget} compact />
+        <BudgetRing view={view} compact />
       </div>
       {failed && <ErrorText>{t('app.saveError')}</ErrorText>}
 
@@ -62,10 +64,20 @@ const List = ({ view }: { view: PlanView }) => {
         <section className="mt-5">
           <h2 className="text-lg font-bold">{t('list.completed', { date: formatDay(state.completed.date) })}</h2>
           <p className="text-muted">{t('list.completedText')}</p>
+          <ReceiptInfo view={view} />
           <div className="mt-2 flex flex-wrap gap-3">
             <a href="#/stock" className={buttonClass('plain')}>
               {t('stock.title')}
             </a>
+            {view.store && (
+              <Button
+                onClick={() => {
+                  setOpen('receipt')
+                }}
+              >
+                {t(view.receipt ? 'receipt.edit' : 'receipt.add')}
+              </Button>
+            )}
             <Button
               onClick={() => {
                 save(reopenShopping(storage, plan.id))
@@ -97,7 +109,7 @@ const List = ({ view }: { view: PlanView }) => {
                 return (
                   <Item
                     key={id}
-                    name={line.product.name}
+                    name={line.ingredient.name}
                     amount={packText(line)}
                     note={
                       !checked && already
@@ -163,9 +175,10 @@ const List = ({ view }: { view: PlanView }) => {
       {open === 'complete' && (
         <CompleteDialog
           missing={all - done}
+          view={view}
           onClose={close}
-          onComplete={(everything) => {
-            save(completeShopping(storage, plan.id, localIsoDate(new Date()), everything), () => {
+          onComplete={(everything, total) => {
+            save(completeShopping(storage, plan.id, localIsoDate(new Date()), everything, total), () => {
               close()
               // Die Bestätigung steht oben.
               window.scrollTo(0, 0)
@@ -173,7 +186,8 @@ const List = ({ view }: { view: PlanView }) => {
           }}
         />
       )}
-      {open && open !== 'complete' && (
+      {open === 'receipt' && <ReceiptDialog view={view} onClose={close} />}
+      {open && open !== 'complete' && open !== 'receipt' && (
         <CustomItemDialog planId={plan.id} item={open === 'add' ? null : open} onClose={close} />
       )}
     </div>
@@ -194,6 +208,7 @@ const StoreChoice = ({ view }: { view: PlanView }) => {
             hideLabel
             value={view.store.id}
             options={options}
+            disabled={view.state.completed !== null}
             onValue={(storeId) => {
               save(updatePlan(storage, view.plan.id, (p) => ({ ...p, storeId })))
             }}
@@ -262,14 +277,18 @@ const Item = ({
 
 const CompleteDialog = ({
   missing,
+  view,
   onClose,
   onComplete,
 }: {
   missing: number
+  view: PlanView
   onClose: () => void
-  onComplete: (everythingBought: boolean) => void
+  onComplete: (everythingBought: boolean, receiptTotal: Cents | null) => void
 }) => {
   const [everything, setEverything] = useState(false)
+  const [total, setTotal] = useState(moneyInput(view.receipt?.total ?? null))
+  const [error, setError] = useState(false)
   return (
     <Dialog title={t('list.complete')} onClose={onClose}>
       <p>{t('list.completeText')}</p>
@@ -281,17 +300,86 @@ const CompleteDialog = ({
           </Check>
         </div>
       )}
+      {view.store && (
+        <div className="mt-4">
+          <ReceiptField value={total} onText={setTotal} />
+        </div>
+      )}
+      {error && <ErrorText>{t('error.price')}</ErrorText>}
       <div className="mt-6 flex gap-3">
         <Button
           look="primary"
           onClick={() => {
-            onComplete(everything)
+            const cents = parseReceipt(total)
+            setError(cents === undefined)
+            if (cents !== undefined) onComplete(everything, cents)
           }}
         >
           {t('list.complete')}
         </Button>
         <Button onClick={onClose}>{t('action.cancel')}</Button>
       </div>
+    </Dialog>
+  )
+}
+
+/** Leer heißt "nicht angegeben" (`null`), Unlesbares ergibt `undefined`. */
+const parseReceipt = (text: string): Cents | null | undefined =>
+  text.trim() === '' ? null : (parseMoney(text) || undefined)
+
+const ReceiptField = ({ value, onText }: { value: string; onText: (text: string) => void }) => (
+  <TextField
+    label={t('receipt.label')}
+    hint={t('receipt.hint')}
+    inputMode="decimal"
+    value={value}
+    onText={onText}
+  />
+)
+
+const loadLearned = (storeId: string) => async () => learnedFactor(await storage.receipts.listByStore(storeId))
+
+/** Sagt, was die App aus der Kassensumme gelernt hat oder warum nichts. */
+const ReceiptInfo = ({ view: { receipt } }: { view: PlanView }) =>
+  receipt && (
+    <>
+      <p className="mt-2">{t('receipt.total', { total: formatMoney(receipt.total) })}</p>
+      {receiptProblem(receipt) ? (
+        <p className="text-muted">{t(`receipt.${receiptProblem(receipt) ?? 'tooLittle'}`)}</p>
+      ) : (
+        <LearnedLine storeId={receipt.storeId} />
+      )}
+    </>
+  )
+
+const LearnedLine = ({ storeId }: { storeId: string }) => {
+  const learned = useWatch(useMemo(() => loadLearned(storeId), [storeId]))
+  return learned.state === 'ready' && <p className="text-muted">{learnedText(learned.data)}</p>
+}
+
+const ReceiptDialog = ({ view, onClose }: { view: PlanView; onClose: () => void }) => {
+  const [total, setTotal] = useState(moneyInput(view.receipt?.total ?? null))
+  const [error, setError] = useState(false)
+  const { failed, save } = useSave()
+  return (
+    <Dialog title={t('receipt.title')} onClose={onClose}>
+      <form
+        noValidate
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const cents = parseReceipt(total)
+          setError(cents === undefined)
+          if (cents !== undefined) save(saveReceipt(storage, view.plan.id, cents), onClose)
+        }}
+      >
+        <ReceiptField value={total} onText={setTotal} />
+        {error && <ErrorText>{t('error.price')}</ErrorText>}
+        {failed && <ErrorText>{t('app.saveError')}</ErrorText>}
+        <Button type="submit" look="primary">
+          {t('action.save')}
+        </Button>
+      </form>
     </Dialog>
   )
 }

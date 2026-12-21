@@ -1,19 +1,26 @@
 import { useState } from 'react'
-import { newId, removeStore, saveStore } from '../../data/actions'
+import { forgetReceipts, newId, removeStore, saveStore } from '../../data/actions'
+import { learnedFactor } from '../../domain/learning'
 import type { Chain } from '../../domain/types'
 import { t } from '../../i18n'
 import { builtInChains } from '../../seed'
 import { Button, buttonClass, Dialog, ErrorText, Ready, SelectField, TextField } from '../../ui/controls'
 import { storage, useSave, useWatch } from '../../ui/storage'
+import { learnedText } from './learnedText'
 import { loadStores, type StoreEntry } from './storeLabel'
 
 const load = async () => ({
-  stores: await loadStores(),
+  stores: await Promise.all(
+    (await loadStores()).map(async (entry) => ({
+      ...entry,
+      learned: learnedText(learnedFactor(await storage.receipts.listByStore(entry.store.id))),
+    })),
+  ),
   /** Bis zur Einrichtung in Etappe 5 gibt es genau ein aktives Profil. */
   profile: (await storage.profiles.list())[0],
 })
 
-type Open = { kind: 'edit'; entry: StoreEntry | null } | { kind: 'delete'; entry: StoreEntry }
+type Open = { kind: 'edit'; entry: StoreEntry | null } | { kind: 'delete' | 'forget'; entry: StoreEntry }
 
 export const StoresPage = () => {
   const [open, setOpen] = useState<Open | null>(null)
@@ -51,7 +58,8 @@ export const StoresPage = () => {
                       )
                     )}
                   </div>
-                  <div className="-ml-2 flex gap-x-3">
+                  {entry.learned && <p className="text-muted">{entry.learned}</p>}
+                  <div className="-ml-2 flex flex-wrap gap-x-3">
                     <Button
                       look="quiet"
                       onClick={() => {
@@ -60,6 +68,16 @@ export const StoresPage = () => {
                     >
                       {t('action.edit')}
                     </Button>
+                    {entry.learned && (
+                      <Button
+                        look="quiet"
+                        onClick={() => {
+                          setOpen({ kind: 'forget', entry })
+                        }}
+                      >
+                        {t('learned.reset')}
+                      </Button>
+                    )}
                     <Button
                       look="warn"
                       onClick={() => {
@@ -85,18 +103,22 @@ export const StoresPage = () => {
         {t('stores.new')}
       </Button>
       {open?.kind === 'edit' && <StoreDialog entry={open.entry} onClose={close} />}
-      {open?.kind === 'delete' && (
-        <Dialog title={t('action.deleteTitle', { name: open.entry.label })} onClose={close}>
-          <p>{t('stores.deleteText')}</p>
+      {(open?.kind === 'delete' || open?.kind === 'forget') && (
+        <Dialog
+          title={t(open.kind === 'delete' ? 'action.deleteTitle' : 'learned.resetTitle', { name: open.entry.label })}
+          onClose={close}
+        >
+          <p>{t(open.kind === 'delete' ? 'stores.deleteText' : 'learned.resetText')}</p>
           <div className="mt-6 flex gap-3">
             <Button
               look="primary"
               onClick={() => {
-                save(removeStore(storage, open.entry.store.id))
+                const remove = open.kind === 'delete' ? removeStore : forgetReceipts
+                save(remove(storage, open.entry.store.id))
                 close()
               }}
             >
-              {t('action.delete')}
+              {t(open.kind === 'delete' ? 'action.delete' : 'learned.reset')}
             </Button>
             <Button onClick={close}>{t('action.cancel')}</Button>
           </div>
@@ -132,9 +154,6 @@ const StoreDialog = ({ entry, onClose }: { entry: StoreEntry | null; onClose: ()
           else {
             const own: Chain | null = isOther
               ? {
-                  ownBrands: [],
-                  aliases: [],
-                  ...(known ? {} : entry?.chain),
                   id: known || !entry ? newId() : entry.store.chainId,
                   name: chainName.trim(),
                 }

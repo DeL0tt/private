@@ -1,5 +1,5 @@
 import type { PriceContext } from './prices'
-import type { Ingredient, Product, Store } from './types'
+import type { Ingredient } from './types'
 
 export const ingredient = (over: Partial<Ingredient> = {}): Ingredient => ({
   id: 'x',
@@ -14,20 +14,9 @@ export const ingredient = (over: Partial<Ingredient> = {}): Ingredient => ({
   allergens: [],
   ...over,
 })
-export const product = (over: Partial<Product> = {}): Product => ({
-  id: 'p',
-  ingredientId: 'x',
-  name: 'Testprodukt',
-  brand: null,
-  packSize: 500,
-  barcode: null,
-  ...over,
-})
-export const store: Store = { id: 's1', chainId: 'c1', name: 'Filiale 1' }
 export const prices = (over: Partial<PriceContext> = {}): PriceContext => ({
-  store,
+  storeId: 's1',
   ownPrices: [],
-  reportedPrices: [],
-  today: '2027-01-02',
+  factor: 1,
   ...over,
 })

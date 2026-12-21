@@ -8,6 +8,7 @@ import { amountInput, formatAmount, moneyInput, parseAmount, parseMoney } from '
 import { go } from '../../ui/router'
 import { loadIngredients, storage, useSave, useWatch } from '../../ui/storage'
 import { SwapForm } from '../../ui/SwapForm'
+import { OwnPrices } from './OwnPrices'
 
 export const IngredientsPage = () => {
   const loaded = useWatch(loadIngredients)
@@ -63,7 +64,10 @@ export const IngredientPage = ({ id }: { id: string }) => (
     {({ all, usedIn, stocked }) => {
       const ingredient = all.find((i) => i.id === id)
       return ingredient || id === 'new' ? (
-        <IngredientForm ingredient={ingredient ?? null} all={all} usedIn={usedIn} stocked={stocked} />
+        <>
+          <IngredientForm ingredient={ingredient ?? null} all={all} usedIn={usedIn} stocked={stocked} />
+          {ingredient && !ingredient.alwaysAvailable && <OwnPrices ingredient={ingredient} />}
+        </>
       ) : (
         <p>{t('app.notFound')}</p>
       )
