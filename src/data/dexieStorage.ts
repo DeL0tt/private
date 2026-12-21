@@ -1,0 +1,110 @@
+import { Dexie, liveQuery, type EntityTable, type IndexableType, type Table } from 'dexie'
+import type {
+  Chain,
+  Ingredient,
+  ListState,
+  OwnPrice,
+  Plan,
+  Product,
+  ProductChoice,
+  Profile,
+  Recipe,
+  ReportedPrice,
+  StockItem,
+  Store,
+} from '../domain/types'
+import type { ProfileScoped, Repository, Storage } from './repository'
+
+class PlannerDb extends Dexie {
+  profiles!: EntityTable<Profile, 'id'>
+  plans!: EntityTable<Plan, 'id'>
+  recipes!: EntityTable<Recipe, 'id'>
+  ingredients!: EntityTable<Ingredient, 'id'>
+  chains!: EntityTable<Chain, 'id'>
+  stores!: EntityTable<Store, 'id'>
+  products!: EntityTable<Product, 'id'>
+  productChoices!: EntityTable<ProductChoice, 'id'>
+  prices!: EntityTable<OwnPrice, 'id'>
+  stock!: Table<StockItem, [string, string]>
+  listStates!: EntityTable<ListState, 'planId'>
+  ext_prices!: EntityTable<ReportedPrice, 'id'>
+
+  constructor(name: string) {
+    super(name)
+    this.version(1).stores({
+      profiles: 'id',
+      plans: 'id, profileId',
+      recipes: 'id',
+      ingredients: 'id',
+      chains: 'id',
+      stores: 'id',
+      products: 'id, ingredientId, barcode',
+      productChoices: 'id, profileId',
+      prices: 'id, storeId, productId',
+      stock: '[profileId+ingredientId], profileId',
+      listStates: 'planId',
+      ext_prices: 'id, productId',
+    })
+  }
+}
+
+const repository = <T, K extends IndexableType>(table: unknown): Repository<T, K> => {
+  const t = table as Table<T, K>
+  return {
+    get: async (key) => t.get(key),
+    list: async () => t.toArray(),
+    put: async (item) => void (await t.put(item)),
+    putMany: async (items) => void (await t.bulkPut([...items])),
+    remove: async (key) => t.delete(key),
+  }
+}
+
+const profileScoped = <T, K extends IndexableType>(table: unknown): ProfileScoped<T, K> => ({
+  ...repository<T, K>(table),
+  listByProfile: async (profileId) =>
+    (table as Table<T, K>).where('profileId').equals(profileId).toArray(),
+})
+
+export const createDexieStorage = (name = 'wochenplaner'): Storage => {
+  const db = new PlannerDb(name)
+  return {
+    profiles: repository(db.profiles),
+    plans: profileScoped(db.plans),
+    recipes: repository(db.recipes),
+    ingredients: repository(db.ingredients),
+    chains: repository(db.chains),
+    stores: repository(db.stores),
+    products: repository(db.products),
+    productChoices: profileScoped(db.productChoices),
+    prices: {
+      add: async (price) => void (await db.prices.add(price)),
+      listByStore: async (storeId) => db.prices.where('storeId').equals(storeId).toArray(),
+      remove: async (id) => db.prices.delete(id),
+    },
+    stock: {
+      ...profileScoped<StockItem, [string, string]>(db.stock),
+      replace: async (profileId, amounts) => {
+        await db.transaction('rw', db.stock, async () => {
+          await db.stock.where('profileId').equals(profileId).delete()
+          await db.stock.bulkPut(
+            [...amounts].map(([ingredientId, amount]) => ({ profileId, ingredientId, amount })),
+          )
+        })
+      },
+    },
+    listStates: repository(db.listStates),
+    external: { prices: repository(db.ext_prices) },
+    atomic: async (work) => db.transaction('rw', db.tables, work),
+    watch: (query, next, error) => {
+      const subscription = liveQuery(query).subscribe({ next, error })
+      return () => {
+        subscription.unsubscribe()
+      }
+    },
+    clear: async () => {
+      await db.transaction('rw', db.tables, async () => {
+        for (const table of db.tables) await table.clear()
+      })
+    },
+  }
+}

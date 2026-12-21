@@ -1,0 +1,77 @@
+{
+  "stores": [{ "id": "demo-store", "chainId": "edeka", "name": "Beispielfiliale" }],
+  "profile": {
+    "id": "demo-profile", "name": "Beispielwoche", "persons": 1, "budget": 3500, "diet": "all",
+    "allergies": [], "dislikes": ["Tomaten", "Magerquark"], "equipment": [], "homeStoreId": "demo-store"
+  },
+  "ingredients": [
+    { "id": "skyr", "name": "Skyr", "unit": "g", "packSize": 500, "department": "dairy", "storable": false, "alwaysAvailable": false, "estimatedPrice": 149, "origin": "animalProduct", "allergens": ["milk"] },
+    { "id": "haferflocken", "name": "Haferflocken", "unit": "g", "packSize": 500, "department": "dry", "storable": true, "alwaysAvailable": false, "estimatedPrice": 89, "origin": "plant", "allergens": ["gluten"] },
+    { "id": "eier", "name": "Eier", "unit": "piece", "packSize": 10, "department": "dairy", "storable": false, "alwaysAvailable": false, "estimatedPrice": 219, "origin": "animalProduct", "allergens": ["eggs"] },
+    { "id": "haehnchenbrust", "name": "Hähnchenbrust", "unit": "g", "packSize": 600, "department": "meat", "storable": false, "alwaysAvailable": false, "estimatedPrice": 599, "origin": "meat", "allergens": [] },
+    { "id": "tk-gemuese", "name": "TK-Gemüse", "unit": "g", "packSize": 750, "department": "frozen", "storable": true, "alwaysAvailable": false, "estimatedPrice": 199, "origin": "plant", "allergens": null },
+    { "id": "kidneybohnen", "name": "Kidneybohnen", "unit": "piece", "packSize": 1, "packLabel": "Dose", "department": "canned", "storable": true, "alwaysAvailable": false, "estimatedPrice": 79, "origin": "plant", "allergens": null },
+    { "id": "reis", "name": "Reis", "unit": "g", "packSize": 1000, "department": "dry", "storable": true, "alwaysAvailable": false, "estimatedPrice": 149, "origin": "plant", "allergens": [] },
+    { "id": "vollkornbrot", "name": "Vollkornbrot", "unit": "g", "packSize": 500, "department": "bakery", "storable": false, "alwaysAvailable": false, "estimatedPrice": 129, "origin": "plant", "allergens": ["gluten"] },
+    { "id": "aufschnitt", "name": "Magerer Aufschnitt", "unit": "g", "packSize": 150, "department": "meat", "storable": false, "alwaysAvailable": false, "estimatedPrice": 159, "origin": "meat", "allergens": null },
+    { "id": "kraeuterfrischkaese", "name": "Kräuterfrischkäse", "unit": "g", "packSize": 200, "department": "dairy", "storable": false, "alwaysAvailable": false, "estimatedPrice": 99, "origin": "animalProduct", "allergens": ["milk"] },
+    { "id": "aepfel", "name": "Äpfel", "unit": "g", "packSize": 1000, "department": "produce", "storable": false, "alwaysAvailable": false, "estimatedPrice": 199, "origin": "plant", "allergens": [] },
+    { "id": "bananen", "name": "Bananen", "unit": "g", "packSize": 1000, "department": "produce", "storable": false, "alwaysAvailable": false, "estimatedPrice": 129, "origin": "plant", "allergens": [] },
+    { "id": "moehren", "name": "Möhren", "unit": "g", "packSize": 1000, "department": "produce", "storable": false, "alwaysAvailable": false, "estimatedPrice": 99, "origin": "plant", "allergens": [] },
+    { "id": "gurke", "name": "Gurke", "unit": "g", "packSize": 400, "packLabel": "Stück", "department": "produce", "storable": false, "alwaysAvailable": false, "estimatedPrice": 79, "origin": "plant", "allergens": [] },
+    { "id": "paprika", "name": "Paprika", "unit": "g", "packSize": 500, "department": "produce", "storable": false, "alwaysAvailable": false, "estimatedPrice": 229, "origin": "plant", "allergens": [] },
+    { "id": "oel", "name": "Öl", "unit": "ml", "packSize": 1000, "department": "dry", "storable": true, "alwaysAvailable": true, "estimatedPrice": null, "origin": "plant", "allergens": null },
+    { "id": "currypulver", "name": "Currypulver", "unit": "g", "packSize": 50, "department": "dry", "storable": true, "alwaysAvailable": true, "estimatedPrice": null, "origin": "plant", "allergens": null },
+    { "id": "gewuerze", "name": "Gewürze", "unit": "g", "packSize": 50, "department": "dry", "storable": true, "alwaysAvailable": true, "estimatedPrice": null, "origin": "plant", "allergens": null }
+  ],
+  "recipes": [
+    { "id": "skyr-haferflocken", "name": "Skyr mit Haferflocken und Banane", "portions": 1, "steps": [], "items": [
+      { "ingredientId": "skyr", "amount": 250 }, { "ingredientId": "haferflocken", "amount": 50 }, { "ingredientId": "bananen", "amount": 150 } ] },
+    { "id": "haehnchencurry", "name": "Hähnchencurry", "portions": 3, "steps": [], "items": [
+      { "ingredientId": "haehnchenbrust", "amount": 600 }, { "ingredientId": "tk-gemuese", "amount": 750 }, { "ingredientId": "reis", "amount": 225 },
+      { "ingredientId": "kraeuterfrischkaese", "amount": 50 }, { "ingredientId": "currypulver", "amount": null } ] },
+    { "id": "reispfanne", "name": "Reispfanne", "portions": 3, "steps": [], "items": [
+      { "ingredientId": "kidneybohnen", "amount": 2 }, { "ingredientId": "paprika", "amount": 500 }, { "ingredientId": "tk-gemuese", "amount": 750 },
+      { "ingredientId": "eier", "amount": 6 }, { "ingredientId": "reis", "amount": 225 }, { "ingredientId": "gewuerze", "amount": null } ] },
+    { "id": "brot-rohkost", "name": "Vollkornbrot mit Rohkost", "portions": 1, "steps": [], "items": [
+      { "ingredientId": "vollkornbrot", "amount": 100 }, { "ingredientId": "aufschnitt", "amount": 40 }, { "ingredientId": "kraeuterfrischkaese", "amount": 25 },
+      { "ingredientId": "moehren", "amount": 200 }, { "ingredientId": "gurke", "amount": 130 } ] }
+  ],
+  "plan": {
+    "id": "demo-plan", "profileId": "demo-profile", "name": "Beispielwoche",
+    "start": { "date": "2027-01-03", "meal": "dinner" }, "end": { "date": "2027-01-08", "meal": "breakfast" },
+    "meals": ["breakfast", "lunch", "dinner"], "shoppingDate": "2027-01-02", "budget": 3500, "storeId": "demo-store", "isTemplate": false,
+    "batches": [
+      { "id": "fruehstueck-mo", "recipeId": "skyr-haferflocken", "cookedAt": { "date": "2027-01-04", "meal": "breakfast" }, "portions": 1, "swaps": [] },
+      { "id": "fruehstueck-di", "recipeId": "skyr-haferflocken", "cookedAt": { "date": "2027-01-05", "meal": "breakfast" }, "portions": 1, "swaps": [] },
+      { "id": "fruehstueck-mi", "recipeId": "skyr-haferflocken", "cookedAt": { "date": "2027-01-06", "meal": "breakfast" }, "portions": 1, "swaps": [] },
+      { "id": "fruehstueck-do", "recipeId": "skyr-haferflocken", "cookedAt": { "date": "2027-01-07", "meal": "breakfast" }, "portions": 1, "swaps": [] },
+      { "id": "fruehstueck-fr", "recipeId": "skyr-haferflocken", "cookedAt": { "date": "2027-01-08", "meal": "breakfast" }, "portions": 1, "swaps": [] },
+      { "id": "curry", "recipeId": "haehnchencurry", "cookedAt": { "date": "2027-01-03", "meal": "dinner" }, "portions": 3, "swaps": [] },
+      { "id": "reispfanne", "recipeId": "reispfanne", "cookedAt": { "date": "2027-01-05", "meal": "dinner" }, "portions": 3, "swaps": [] },
+      { "id": "brot-mo", "recipeId": "brot-rohkost", "cookedAt": { "date": "2027-01-04", "meal": "dinner" }, "portions": 1, "swaps": [] },
+      { "id": "brot-mi", "recipeId": "brot-rohkost", "cookedAt": { "date": "2027-01-06", "meal": "dinner" }, "portions": 1, "swaps": [] },
+      { "id": "brot-do", "recipeId": "brot-rohkost", "cookedAt": { "date": "2027-01-07", "meal": "dinner" }, "portions": 1, "swaps": [] }
+    ],
+    "slots": {
+      "2027-01-03:dinner": { "kind": "batch", "batchId": "curry", "portions": 1 },
+      "2027-01-04:breakfast": { "kind": "batch", "batchId": "fruehstueck-mo", "portions": 1 },
+      "2027-01-04:lunch": { "kind": "batch", "batchId": "curry", "portions": 1 },
+      "2027-01-04:dinner": { "kind": "batch", "batchId": "brot-mo", "portions": 1 },
+      "2027-01-05:breakfast": { "kind": "batch", "batchId": "fruehstueck-di", "portions": 1 },
+      "2027-01-05:lunch": { "kind": "batch", "batchId": "curry", "portions": 1 },
+      "2027-01-05:dinner": { "kind": "batch", "batchId": "reispfanne", "portions": 1 },
+      "2027-01-06:breakfast": { "kind": "batch", "batchId": "fruehstueck-mi", "portions": 1 },
+      "2027-01-06:lunch": { "kind": "batch", "batchId": "reispfanne", "portions": 1 },
+      "2027-01-06:dinner": { "kind": "batch", "batchId": "brot-mi", "portions": 1 },
+      "2027-01-07:breakfast": { "kind": "batch", "batchId": "fruehstueck-do", "portions": 1 },
+      "2027-01-07:lunch": { "kind": "batch", "batchId": "reispfanne", "portions": 1 },
+      "2027-01-07:dinner": { "kind": "batch", "batchId": "brot-do", "portions": 1 },
+      "2027-01-08:breakfast": { "kind": "batch", "batchId": "fruehstueck-fr", "portions": 1 }
+    },
+    "snacks": [
+      { "ingredientId": "skyr", "amount": 250 }, { "ingredientId": "aepfel", "amount": 1000 },
+      { "ingredientId": "moehren", "amount": 400 }, { "ingredientId": "eier", "amount": 4 }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+import type { Chain, Ingredient, Plan, Profile, Recipe, Store } from '../domain/types'
+import chainsJson from './chains.json'
+import demoJson from './demo.json'
+
+export interface DemoData {
+  stores: Store[]
+  profile: Profile
+  ingredients: Ingredient[]
+  recipes: Recipe[]
+  plan: Plan
+}
+
+export const builtInChains: Chain[] = chainsJson
+// JSON-Importe kennen nur `string` statt der engeren Typen. Der Seed-Test prüft den Inhalt.
+export const demo = demoJson as DemoData
