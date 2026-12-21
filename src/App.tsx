@@ -1,0 +1,73 @@
+import { useEffect, useRef } from 'react'
+import { ensureIngredients } from './data/seed'
+import { IngredientPage, IngredientsPage } from './features/ingredients/Ingredients'
+import { ListPage } from './features/list/ListPage'
+import { PlanPage } from './features/plan/PlanPage'
+import { RecipeEditPage, RecipePage, RecipesPage } from './features/recipes/Recipes'
+import { WeeksPage } from './features/weeks/WeeksPage'
+import { t } from './i18n'
+import { builtInIngredients } from './seed'
+import { ErrorText } from './ui/controls'
+import { usePath } from './ui/router'
+import { storage, useSave } from './ui/storage'
+
+const SECTIONS = ['plan', 'list', 'recipes', 'ingredients'] as const
+
+const Page = ({ path: [section, id, action] }: { path: string[] }) => {
+  if (section === 'list') return <ListPage />
+  if (section === 'weeks') return <WeeksPage />
+  if (section === 'ingredients') return id ? <IngredientPage key={id} id={id} /> : <IngredientsPage />
+  if (section === 'recipes') {
+    if (!id) return <RecipesPage />
+    return id === 'new' || action === 'edit' ? <RecipeEditPage key={id} id={id} /> : <RecipePage key={id} id={id} />
+  }
+  return <PlanPage />
+}
+
+export const App = () => {
+  const path = usePath()
+  const main = useRef<HTMLElement>(null)
+  const { failed, save } = useSave()
+  const started = useRef(false)
+  const address = path.join('/')
+  const current = SECTIONS.find((s) => s === path[0]) ?? 'plan'
+
+  useEffect(() => {
+    if (!started.current) {
+      started.current = true
+      save(ensureIngredients(storage, builtInIngredients))
+      return
+    }
+    // Nach einem Seitenwechsel oben beginnen, auch für Tastatur und Screenreader.
+    main.current?.focus()
+    window.scrollTo(0, 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- soll nur auf die Adresse reagieren
+  }, [address])
+
+  return (
+    <div className="mx-auto max-w-6xl md:flex md:flex-col-reverse md:justify-end">
+      <main ref={main} tabIndex={-1} className="px-4 pt-5 pb-28 md:px-8 md:pb-16">
+        {failed && <ErrorText>{t('app.error')}</ErrorText>}
+        <Page path={path} />
+      </main>
+      <nav
+        aria-label={t('nav.label')}
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-raised pb-[env(safe-area-inset-bottom)] md:static md:border-0 md:bg-transparent md:px-6 md:pt-4"
+      >
+        <ul className="flex md:gap-2">
+          {SECTIONS.map((section) => (
+            <li key={section} className="flex-1 md:flex-none">
+              <a
+                href={`#/${section}`}
+                aria-current={section === current ? 'page' : undefined}
+                className="flex min-h-14 items-center justify-center font-medium text-muted -outline-offset-4 aria-[current=page]:font-bold aria-[current=page]:text-rim aria-[current=page]:shadow-[inset_0_3px_0_var(--color-rim)] md:min-h-11 md:px-3 md:aria-[current=page]:shadow-[inset_0_-3px_0_var(--color-rim)]"
+              >
+                {t(`nav.${section}`)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  )
+}

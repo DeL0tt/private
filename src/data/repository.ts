@@ -41,7 +41,14 @@ export interface Stock extends ProfileScoped<StockItem, [string, string]> {
   replace(profileId: string, amounts: ReadonlyMap<string, number>): Promise<void>
 }
 
+/** Kleine Merker der App, z. B. welche Woche offen ist. */
+export interface Setting {
+  id: string
+  value: string
+}
+
 export interface Storage {
+  settings: Repository<Setting>
   profiles: Repository<Profile>
   plans: ProfileScoped<Plan>
   recipes: Repository<Recipe>

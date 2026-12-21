@@ -13,9 +13,10 @@ import type {
   StockItem,
   Store,
 } from '../domain/types'
-import type { ProfileScoped, Repository, Storage } from './repository'
+import type { ProfileScoped, Repository, Setting, Storage } from './repository'
 
 class PlannerDb extends Dexie {
+  settings!: EntityTable<Setting, 'id'>
   profiles!: EntityTable<Profile, 'id'>
   plans!: EntityTable<Plan, 'id'>
   recipes!: EntityTable<Recipe, 'id'>
@@ -45,6 +46,7 @@ class PlannerDb extends Dexie {
       listStates: 'planId',
       ext_prices: 'id, productId',
     })
+    this.version(2).stores({ settings: 'id' })
   }
 }
 
@@ -68,6 +70,7 @@ const profileScoped = <T, K extends IndexableType>(table: unknown): ProfileScope
 export const createDexieStorage = (name = 'wochenplaner'): Storage => {
   const db = new PlannerDb(name)
   return {
+    settings: repository(db.settings),
     profiles: repository(db.profiles),
     plans: profileScoped(db.plans),
     recipes: repository(db.recipes),

@@ -8,7 +8,7 @@ import { builtInChains, demo } from '../seed'
 import { createDexieStorage } from './dexieStorage'
 import { loadPlan } from './loadPlan'
 import type { Storage } from './repository'
-import { seedDemo } from './seedDemo'
+import { seedDemo } from './seed'
 
 const today = '2027-01-02'
 let storage: Storage
