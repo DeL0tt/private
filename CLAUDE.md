@@ -13,6 +13,8 @@ Web-App: Mahlzeiten planen, Einkaufsliste mit Budget daraus ableiten. Daten lieg
 
 Nach jeder Etappe laufen Tests, Browsertests, Lint und Build fehlerfrei, danach folgt ein Commit.
 
+Tests und Lint gleichzeitig starten, danach `npm run test:e2e`. Das baut die App selbst samt Typprüfung, ein eigener Build davor ist nicht nötig. Keine Prüfung weglassen, um Zeit zu sparen.
+
 `.github/workflows/pages.yml` prüft jeden Pull Request und veröffentlicht `default` über GitHub Pages. Fehlschläge verhindern die Veröffentlichung.
 
 ## Architektur
