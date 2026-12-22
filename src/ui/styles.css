@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+
+/* Emaille: kühles Weiß mit kobaltblauem Rand. */
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --color-paper: light-dark(#f7f9fc, #101728);
+  --color-raised: light-dark(#ffffff, #1a2338);
+  --color-ink: light-dark(#17213b, #e9eefa);
+  --color-muted: light-dark(#515d7a, #a9b4cf);
+  --color-line: light-dark(#d5dcea, #313c57);
+  --color-field: light-dark(#7a86a3, #7f8cab);
+  --color-rim: light-dark(#1f449c, #9ab6ff);
+  --color-on-rim: light-dark(#ffffff, #101728);
+  --color-warn: light-dark(#a3310d, #ffb08f);
+  --color-batch-0: light-dark(#ffe9ad, #4b3d12);
+  --color-batch-1: light-dark(#cfeadb, #1c4636);
+  --color-batch-2: light-dark(#f8d7dc, #552b38);
+  --color-batch-3: light-dark(#d9dcfa, #343766);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  html {
+    /* Fokussiertes nie unter der Navigation am unteren Rand verstecken. */
+    scroll-padding-bottom: 5rem;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-rim);
+    outline-offset: 2px;
+  }
+  main:focus {
+    outline: none;
+  }
+}
+
+.ring-fill {
+  transition: stroke-dashoffset 0.5s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-fill {
+    transition: none;
+  }
+}

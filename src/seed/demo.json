@@ -1,0 +1,44 @@
+{
+  "stores": [{ "id": "demo-store", "chainId": "edeka", "name": "Beispielfiliale" }],
+  "profile": {
+    "id": "demo-profile", "name": "Beispielwoche", "persons": 1, "budget": 3500, "diet": "all",
+    "allergies": [], "dislikes": ["Tomaten", "Magerquark"], "equipment": ["stove", "oven", "microwave", "blender"], "homeStoreId": "demo-store"
+  },
+  "plan": {
+    "id": "demo-plan", "profileId": "demo-profile", "name": "Beispielwoche",
+    "start": { "date": "2027-01-03", "meal": "dinner" }, "end": { "date": "2027-01-08", "meal": "breakfast" },
+    "meals": ["breakfast", "lunch", "dinner"], "shoppingDate": "2027-01-02", "budget": 3500, "storeId": "demo-store", "isTemplate": false,
+    "batches": [
+      { "id": "fruehstueck-mo", "recipeId": "skyr-haferflocken", "cookedAt": { "date": "2027-01-04", "meal": "breakfast" }, "portions": 1, "swaps": [] },
+      { "id": "fruehstueck-di", "recipeId": "skyr-haferflocken", "cookedAt": { "date": "2027-01-05", "meal": "breakfast" }, "portions": 1, "swaps": [] },
+      { "id": "fruehstueck-mi", "recipeId": "skyr-haferflocken", "cookedAt": { "date": "2027-01-06", "meal": "breakfast" }, "portions": 1, "swaps": [] },
+      { "id": "fruehstueck-do", "recipeId": "skyr-haferflocken", "cookedAt": { "date": "2027-01-07", "meal": "breakfast" }, "portions": 1, "swaps": [] },
+      { "id": "fruehstueck-fr", "recipeId": "skyr-haferflocken", "cookedAt": { "date": "2027-01-08", "meal": "breakfast" }, "portions": 1, "swaps": [] },
+      { "id": "curry", "recipeId": "haehnchencurry", "cookedAt": { "date": "2027-01-03", "meal": "dinner" }, "portions": 3, "swaps": [] },
+      { "id": "reispfanne", "recipeId": "reispfanne", "cookedAt": { "date": "2027-01-05", "meal": "dinner" }, "portions": 3, "swaps": [] },
+      { "id": "brot-mo", "recipeId": "brot-rohkost", "cookedAt": { "date": "2027-01-04", "meal": "dinner" }, "portions": 1, "swaps": [] },
+      { "id": "brot-mi", "recipeId": "brot-rohkost", "cookedAt": { "date": "2027-01-06", "meal": "dinner" }, "portions": 1, "swaps": [] },
+      { "id": "brot-do", "recipeId": "brot-rohkost", "cookedAt": { "date": "2027-01-07", "meal": "dinner" }, "portions": 1, "swaps": [] }
+    ],
+    "slots": {
+      "2027-01-03:dinner": { "kind": "batch", "batchId": "curry", "portions": 1 },
+      "2027-01-04:breakfast": { "kind": "batch", "batchId": "fruehstueck-mo", "portions": 1 },
+      "2027-01-04:lunch": { "kind": "batch", "batchId": "curry", "portions": 1 },
+      "2027-01-04:dinner": { "kind": "batch", "batchId": "brot-mo", "portions": 1 },
+      "2027-01-05:breakfast": { "kind": "batch", "batchId": "fruehstueck-di", "portions": 1 },
+      "2027-01-05:lunch": { "kind": "batch", "batchId": "curry", "portions": 1 },
+      "2027-01-05:dinner": { "kind": "batch", "batchId": "reispfanne", "portions": 1 },
+      "2027-01-06:breakfast": { "kind": "batch", "batchId": "fruehstueck-mi", "portions": 1 },
+      "2027-01-06:lunch": { "kind": "batch", "batchId": "reispfanne", "portions": 1 },
+      "2027-01-06:dinner": { "kind": "batch", "batchId": "brot-mi", "portions": 1 },
+      "2027-01-07:breakfast": { "kind": "batch", "batchId": "fruehstueck-do", "portions": 1 },
+      "2027-01-07:lunch": { "kind": "batch", "batchId": "reispfanne", "portions": 1 },
+      "2027-01-07:dinner": { "kind": "batch", "batchId": "brot-do", "portions": 1 },
+      "2027-01-08:breakfast": { "kind": "batch", "batchId": "fruehstueck-fr", "portions": 1 }
+    },
+    "snacks": [
+      { "ingredientId": "skyr", "amount": 250 }, { "ingredientId": "aepfel", "amount": 1000 },
+      { "ingredientId": "moehren", "amount": 400 }, { "ingredientId": "eier", "amount": 4 }
+    ]
+  }
+}

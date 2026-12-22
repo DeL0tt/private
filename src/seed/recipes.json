@@ -1,0 +1,274 @@
+[
+  {
+    "id": "skyr-haferflocken", "needs": [],
+    "name": "Skyr mit Haferflocken und Banane",
+    "portions": 1,
+    "items": [
+      {"ingredientId": "skyr", "amount": 250},
+      {"ingredientId": "haferflocken", "amount": 50},
+      {"ingredientId": "bananen", "amount": 150}
+    ],
+    "steps": [
+      "Skyr in eine Schüssel geben.",
+      "Banane schälen und in Scheiben schneiden.",
+      "Haferflocken und Banane über den Skyr geben. Wer es weicher mag, lässt alles 10 Minuten stehen."
+    ]
+  },
+  {
+    "id": "haehnchencurry", "needs": ["stove"],
+    "name": "Hähnchencurry",
+    "portions": 3,
+    "items": [
+      {"ingredientId": "haehnchenbrust", "amount": 600},
+      {"ingredientId": "tk-gemuese", "amount": 750},
+      {"ingredientId": "reis", "amount": 225},
+      {"ingredientId": "kraeuterfrischkaese", "amount": 50},
+      {"ingredientId": "currypulver", "amount": null}
+    ],
+    "steps": [
+      "Reis nach Packungsangabe kochen.",
+      "Hähnchenbrust in 2 cm große Würfel schneiden. Brett und Messer danach heiß abwaschen.",
+      "Etwas Öl in einer großen Pfanne erhitzen und das Fleisch rundum 6 bis 8 Minuten braten, bis es innen nicht mehr rosa ist.",
+      "Currypulver darüberstreuen und kurz mitbraten.",
+      "Gefrorenes Gemüse und einen Schluck Wasser dazugeben. Mit Deckel etwa 8 Minuten garen.",
+      "Frischkäse einrühren und mit Salz abschmecken. Mit dem Reis servieren.",
+      "Reste zügig abkühlen lassen und innerhalb von 2 Stunden in den Kühlschrank stellen. Vor dem Essen gut durcherhitzen."
+    ]
+  },
+  {
+    "id": "reispfanne", "needs": ["stove"],
+    "name": "Reispfanne",
+    "portions": 3,
+    "items": [
+      {"ingredientId": "kidneybohnen", "amount": 2},
+      {"ingredientId": "paprika", "amount": 500},
+      {"ingredientId": "tk-gemuese", "amount": 750},
+      {"ingredientId": "eier", "amount": 6},
+      {"ingredientId": "reis", "amount": 225},
+      {"ingredientId": "gewuerze", "amount": null}
+    ],
+    "steps": [
+      "Reis nach Packungsangabe kochen.",
+      "Paprika waschen, entkernen und würfeln. Bohnen in einem Sieb abspülen.",
+      "Etwas Öl in einer großen Pfanne erhitzen. Paprika 5 Minuten braten.",
+      "Gefrorenes Gemüse dazugeben und etwa 8 Minuten garen.",
+      "Bohnen und Reis untermischen und mit Gewürzen abschmecken.",
+      "Alles zur Seite schieben, die Eier in die freie Fläche schlagen und rühren, bis sie ganz fest sind. Dann untermischen.",
+      "Reste zügig abkühlen lassen und innerhalb von 2 Stunden in den Kühlschrank stellen. Vor dem Essen gut durcherhitzen."
+    ]
+  },
+  {
+    "id": "brot-rohkost", "needs": [],
+    "name": "Vollkornbrot mit Rohkost",
+    "portions": 1,
+    "items": [
+      {"ingredientId": "vollkornbrot", "amount": 100},
+      {"ingredientId": "aufschnitt", "amount": 40},
+      {"ingredientId": "kraeuterfrischkaese", "amount": 25},
+      {"ingredientId": "moehren", "amount": 200},
+      {"ingredientId": "gurke", "amount": 130}
+    ],
+    "steps": [
+      "Möhren schälen oder gründlich waschen und in Stifte schneiden.",
+      "Gurke waschen und in Scheiben schneiden.",
+      "Brot mit Frischkäse bestreichen und mit Aufschnitt belegen. Das Gemüse dazu essen."
+    ]
+  },
+  {
+    "id": "spaghetti-tomatensosse", "needs": ["stove"],
+    "name": "Spaghetti mit Tomatensoße",
+    "portions": 2,
+    "items": [
+      {"ingredientId": "spaghetti", "amount": 250},
+      {"ingredientId": "passierte-tomaten", "amount": 500},
+      {"ingredientId": "zwiebeln", "amount": 100},
+      {"ingredientId": "reibekaese", "amount": 50},
+      {"ingredientId": "oel", "amount": null},
+      {"ingredientId": "gewuerze", "amount": null}
+    ],
+    "steps": [
+      "Einen großen Topf Wasser zum Kochen bringen und salzen. Spaghetti nach Packungsangabe kochen.",
+      "Zwiebel schälen und fein würfeln. In etwas Öl bei mittlerer Hitze 5 Minuten glasig braten.",
+      "Passierte Tomaten dazugeben und 10 Minuten leise köcheln lassen. Mit Salz, Pfeffer und einer Prise Zucker abschmecken.",
+      "Spaghetti abgießen, mit der Soße mischen und mit Käse bestreuen."
+    ]
+  },
+  {
+    "id": "linsen-dal", "needs": ["stove"],
+    "name": "Rotes Linsen-Dal mit Reis",
+    "portions": 3,
+    "items": [
+      {"ingredientId": "rote-linsen", "amount": 250},
+      {"ingredientId": "kokosmilch", "amount": 400},
+      {"ingredientId": "gehackte-tomaten", "amount": 400},
+      {"ingredientId": "zwiebeln", "amount": 100},
+      {"ingredientId": "reis", "amount": 225},
+      {"ingredientId": "currypulver", "amount": null},
+      {"ingredientId": "oel", "amount": null},
+      {"ingredientId": "gewuerze", "amount": null}
+    ],
+    "steps": [
+      "Reis nach Packungsangabe kochen.",
+      "Zwiebel schälen und würfeln. In etwas Öl 5 Minuten braten, dann das Currypulver kurz mitbraten.",
+      "Linsen in einem Sieb abspülen und mit Tomaten, Kokosmilch und 300 ml Wasser in den Topf geben.",
+      "15 bis 20 Minuten leise köcheln lassen und öfter umrühren, bis die Linsen weich sind. Wird es zu dick, etwas Wasser zugeben.",
+      "Mit Salz abschmecken und mit dem Reis servieren.",
+      "Reste zügig abkühlen lassen und innerhalb von 2 Stunden in den Kühlschrank stellen. Vor dem Essen gut durcherhitzen."
+    ]
+  },
+  {
+    "id": "chili-sin-carne", "needs": ["stove"],
+    "name": "Chili ohne Fleisch mit Reis",
+    "portions": 3,
+    "items": [
+      {"ingredientId": "kidneybohnen", "amount": 2},
+      {"ingredientId": "mais", "amount": 1},
+      {"ingredientId": "gehackte-tomaten", "amount": 800},
+      {"ingredientId": "paprika", "amount": 250},
+      {"ingredientId": "zwiebeln", "amount": 150},
+      {"ingredientId": "reis", "amount": 225},
+      {"ingredientId": "oel", "amount": null},
+      {"ingredientId": "gewuerze", "amount": null}
+    ],
+    "steps": [
+      "Reis nach Packungsangabe kochen.",
+      "Zwiebeln und Paprika würfeln und in etwas Öl 5 Minuten braten.",
+      "Tomaten dazugeben und 10 Minuten köcheln lassen.",
+      "Bohnen und Mais abspülen, dazugeben und weitere 10 Minuten köcheln lassen.",
+      "Mit Salz, Paprikapulver und etwas Chili abschmecken. Mit dem Reis servieren.",
+      "Reste zügig abkühlen lassen und innerhalb von 2 Stunden in den Kühlschrank stellen. Vor dem Essen gut durcherhitzen."
+    ]
+  },
+  {
+    "id": "kartoffelpfanne-ei", "needs": ["stove"],
+    "name": "Kartoffelpfanne mit Erbsen und Ei",
+    "portions": 2,
+    "items": [
+      {"ingredientId": "kartoffeln", "amount": 800},
+      {"ingredientId": "zwiebeln", "amount": 100},
+      {"ingredientId": "tk-erbsen", "amount": 200},
+      {"ingredientId": "eier", "amount": 4},
+      {"ingredientId": "oel", "amount": null},
+      {"ingredientId": "gewuerze", "amount": null}
+    ],
+    "steps": [
+      "Kartoffeln schälen, in 1 cm große Würfel schneiden und 8 Minuten in Salzwasser vorkochen. Abgießen.",
+      "Zwiebel würfeln. Kartoffeln und Zwiebel in Öl etwa 10 Minuten goldbraun braten und dabei nur selten wenden.",
+      "Erbsen dazugeben und 4 Minuten mitbraten. Mit Salz und Pfeffer würzen.",
+      "Eier in einer Schüssel verquirlen, darübergießen und unter Rühren braten, bis sie ganz fest sind."
+    ]
+  },
+  {
+    "id": "ofenkartoffeln-quark", "needs": ["oven"],
+    "name": "Ofenkartoffeln mit Gurkenquark",
+    "portions": 2,
+    "items": [
+      {"ingredientId": "kartoffeln", "amount": 1000},
+      {"ingredientId": "magerquark", "amount": 500},
+      {"ingredientId": "gurke", "amount": 200},
+      {"ingredientId": "oel", "amount": null},
+      {"ingredientId": "gewuerze", "amount": null}
+    ],
+    "steps": [
+      "Backofen auf 200 °C Ober- und Unterhitze vorheizen.",
+      "Kartoffeln gründlich waschen und in Spalten schneiden. Mit etwas Öl und Salz auf einem Blech mischen.",
+      "35 bis 40 Minuten backen, bis sie außen braun und innen weich sind. Nach der Hälfte einmal wenden.",
+      "Gurke raspeln oder fein würfeln und mit Quark, Salz und Pfeffer verrühren. Zu den Kartoffeln essen."
+    ]
+  },
+  {
+    "id": "gemuese-couscous", "needs": ["stove"],
+    "name": "Gemüse-Couscous mit Hirtenkäse",
+    "portions": 2,
+    "items": [
+      {"ingredientId": "couscous", "amount": 200},
+      {"ingredientId": "tk-gemuese", "amount": 400},
+      {"ingredientId": "hirtenkaese", "amount": 200},
+      {"ingredientId": "gemuesebruehe", "amount": 10},
+      {"ingredientId": "oel", "amount": null},
+      {"ingredientId": "gewuerze", "amount": null}
+    ],
+    "steps": [
+      "250 ml Wasser aufkochen und die Brühe darin auflösen.",
+      "Couscous in eine Schüssel geben, mit der heißen Brühe übergießen und zugedeckt 5 Minuten quellen lassen.",
+      "Gefrorenes Gemüse in etwas Öl etwa 8 Minuten braten.",
+      "Couscous mit einer Gabel auflockern und unter das Gemüse mischen. Hirtenkäse darüberbröseln und würzen."
+    ]
+  },
+  {
+    "id": "pfannkuchen-apfelmus", "needs": ["stove"],
+    "name": "Pfannkuchen mit Apfelmus",
+    "portions": 2,
+    "items": [
+      {"ingredientId": "mehl", "amount": 250},
+      {"ingredientId": "milch", "amount": 500},
+      {"ingredientId": "eier", "amount": 3},
+      {"ingredientId": "apfelmus", "amount": 350},
+      {"ingredientId": "oel", "amount": null}
+    ],
+    "steps": [
+      "Mehl, Milch, Eier und eine Prise Salz glatt rühren. 10 Minuten stehen lassen.",
+      "Wenig Öl in einer Pfanne bei mittlerer Hitze heiß werden lassen.",
+      "Eine Kelle Teig hineingeben und die Pfanne schwenken, bis der Boden bedeckt ist.",
+      "Wenden, wenn die Oberfläche nicht mehr flüssig ist. Die zweite Seite 1 Minute backen.",
+      "So weitermachen, bis der Teig aufgebraucht ist. Mit Apfelmus essen."
+    ]
+  },
+  {
+    "id": "kartoffelsuppe", "needs": ["stove"],
+    "name": "Kartoffelsuppe mit Würstchen",
+    "portions": 3,
+    "items": [
+      {"ingredientId": "kartoffeln", "amount": 1000},
+      {"ingredientId": "moehren", "amount": 300},
+      {"ingredientId": "lauch", "amount": 300},
+      {"ingredientId": "wiener", "amount": 200},
+      {"ingredientId": "gemuesebruehe", "amount": 20},
+      {"ingredientId": "oel", "amount": null},
+      {"ingredientId": "gewuerze", "amount": null}
+    ],
+    "steps": [
+      "Kartoffeln und Möhren schälen und würfeln. Lauch längs halbieren, gründlich waschen und in Ringe schneiden.",
+      "Gemüse in einem großen Topf in etwas Öl 3 Minuten anbraten.",
+      "1 Liter Wasser und die Brühe dazugeben. 20 Minuten köcheln lassen, bis die Kartoffeln weich sind.",
+      "Einen Teil der Kartoffeln im Topf zerdrücken, damit die Suppe sämig wird.",
+      "Würstchen in Scheiben schneiden und 5 Minuten in der Suppe erhitzen. Abschmecken.",
+      "Reste zügig abkühlen lassen und innerhalb von 2 Stunden in den Kühlschrank stellen. Vor dem Essen gut durcherhitzen."
+    ]
+  },
+  {
+    "id": "thunfisch-nudeln", "needs": ["stove"],
+    "name": "Nudeln mit Thunfisch und Mais",
+    "portions": 2,
+    "items": [
+      {"ingredientId": "nudeln", "amount": 250},
+      {"ingredientId": "thunfisch", "amount": 1},
+      {"ingredientId": "mais", "amount": 1},
+      {"ingredientId": "frischkaese", "amount": 100},
+      {"ingredientId": "gewuerze", "amount": null}
+    ],
+    "steps": [
+      "Nudeln in Salzwasser nach Packungsangabe kochen. Vor dem Abgießen eine Tasse Kochwasser aufheben.",
+      "Thunfisch und Mais abtropfen lassen.",
+      "Frischkäse mit etwas Kochwasser im leeren Topf glatt rühren. Thunfisch und Mais darin erwärmen.",
+      "Nudeln untermischen und mit Salz und Pfeffer abschmecken."
+    ]
+  },
+  {
+    "id": "spinat-kartoffeln-ei", "needs": ["stove"],
+    "name": "Spinat mit Kartoffeln und Ei",
+    "portions": 2,
+    "items": [
+      {"ingredientId": "kartoffeln", "amount": 700},
+      {"ingredientId": "tk-spinat", "amount": 450},
+      {"ingredientId": "eier", "amount": 4},
+      {"ingredientId": "gewuerze", "amount": null}
+    ],
+    "steps": [
+      "Kartoffeln schälen, größere halbieren und etwa 20 Minuten in Salzwasser weich kochen.",
+      "Spinat mit 2 Esslöffeln Wasser bei mittlerer Hitze zugedeckt auftauen und erhitzen. Mit Salz und Pfeffer würzen.",
+      "Eier 10 Minuten hart kochen, kalt abspülen und schälen.",
+      "Alles zusammen anrichten."
+    ]
+  }
+]

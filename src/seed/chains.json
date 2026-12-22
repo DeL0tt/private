@@ -1,0 +1,11 @@
+[
+  {"id": "edeka", "name": "Edeka"},
+  {"id": "rewe", "name": "Rewe"},
+  {"id": "aldi-nord", "name": "Aldi Nord"},
+  {"id": "aldi-sued", "name": "Aldi Süd"},
+  {"id": "lidl", "name": "Lidl"},
+  {"id": "kaufland", "name": "Kaufland"},
+  {"id": "netto", "name": "Netto Marken-Discount"},
+  {"id": "penny", "name": "Penny"},
+  {"id": "norma", "name": "Norma"}
+]
